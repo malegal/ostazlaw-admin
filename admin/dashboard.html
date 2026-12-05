@@ -4,11 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
     <title>لوحة التحكم – إدارة المحتوى | OSTAZ LAW</title>
-    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700;900&family=Tajawal:wght@300;400;500;700;800;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700;900&family=Cairo:wght@400;600;700&family=Tajawal:wght@300;400;500;700;800;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css" />
     <script src="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
     <style>
         /* ==========================================================
            ROOT & RESET
@@ -22,7 +23,8 @@
             --light-gray: #F5F5F5;
             --charcoal: #222222;
             --matte-gold: #B08D57;
-            --matte-gold-light: rgba(176, 141, 87, 0.08);
+            --matte-gold-dark: #9a7848;
+            --matte-gold-light: rgba(176, 141, 87, 0.1);
             --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.04);
             --shadow-hover: 0 12px 48px rgba(0, 0, 0, 0.08);
             --font-ar: 'Tajawal', sans-serif;
@@ -65,14 +67,14 @@
         }
         .sidebar-header .icon { font-size: 2.2rem; color: var(--matte-gold); display: block; margin-bottom: 0.6rem; }
         .sidebar-header h2 { font-family: var(--font-playfair); font-size: 1.2rem; color: var(--matte-gold); }
-        .sidebar-header p { font-size: 0.7rem; color: rgba(255,255,255,0.4); margin-top: 0.2rem; }
+        .sidebar-header p { font-size: 0.75rem; color: rgba(255,255,255,0.65); margin-top: 0.2rem; }
         .sidebar-nav { padding: 1rem 0; flex: 1; }
         .nav-item {
             display: flex;
             align-items: center;
             gap: 0.8rem;
             padding: 0.9rem 1.5rem;
-            color: rgba(255,255,255,0.6);
+            color: rgba(255,255,255,0.72);
             text-decoration: none;
             transition: all 0.3s;
             cursor: pointer;
@@ -80,7 +82,7 @@
             font-size: 0.95rem;
         }
         .nav-item:hover, .nav-item.active {
-            background: rgba(176, 141, 87, 0.08);
+            background: rgba(176, 141, 87, 0.12);
             color: var(--matte-gold);
             border-right-color: var(--matte-gold);
         }
@@ -103,21 +105,38 @@
             padding: 1rem 1.5rem;
             border-radius: 14px;
             box-shadow: var(--shadow-card);
-            margin-bottom: 2rem;
-            border: 1px solid rgba(176, 141, 87, 0.06);
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(176, 141, 87, 0.08);
         }
         .dashboard-header .greeting { font-size: 1.1rem; font-weight: 700; color: var(--deep-navy); }
         .dashboard-header .actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 
+        /* ===== SESSION BANNER ===== */
+        .session-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            color: #92400e;
+            padding: 0.75rem 1.2rem;
+            border-radius: 12px;
+            margin-bottom: 1.2rem;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .session-banner.show { display: flex; flex-wrap: wrap; }
+
         /* ===== BUTTONS ===== */
         .btn-sm {
-            padding: 0.5rem 1.2rem;
+            padding: 0.5rem 1.1rem;
             border-radius: 8px;
             font-weight: 600;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             border: 1px solid transparent;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
             background: var(--light-gray);
             color: var(--charcoal);
             font-family: var(--font-ar);
@@ -126,28 +145,29 @@
             gap: 0.4rem;
             touch-action: manipulation;
         }
-        .btn-sm:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+        .btn-sm:hover { transform: translateY(-1px); box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
         .btn-sm.gold { background: var(--matte-gold); color: #fff; }
-        .btn-sm.gold:hover { background: #9a7848; }
+        .btn-sm.gold:hover { background: var(--matte-gold-dark); }
         .btn-sm.danger { background: #dc2626; color: #fff; }
         .btn-sm.danger:hover { background: #b91c1c; }
-        .btn-sm.outline { border-color: var(--matte-gold); color: var(--matte-gold); background: transparent; }
+        .btn-sm.outline { border-color: var(--matte-gold); color: var(--matte-gold-dark); background: transparent; }
         .btn-sm.outline:hover { background: var(--matte-gold); color: #fff; }
         .btn-sm.success { background: #059669; color: #fff; }
         .btn-sm.success:hover { background: #047857; }
+        .btn-sm:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
 
         /* ===== STATS ===== */
         .stats {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
             gap: 1rem;
-            margin-bottom: 2rem;
+            margin-bottom: 1.5rem;
         }
         .stat-card {
             background: var(--pure-white);
-            padding: 1.2rem 1.2rem;
+            padding: 1.2rem;
             border-radius: 14px;
-            border: 1px solid rgba(0,0,0,0.03);
+            border: 1px solid rgba(0,0,0,0.04);
             box-shadow: var(--shadow-card);
             display: flex;
             align-items: center;
@@ -157,7 +177,7 @@
         }
         .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-hover); }
         .stat-card .info .num { font-family: var(--font-serif); font-size: 1.8rem; font-weight: 900; color: var(--deep-navy); }
-        .stat-card .info .label { font-size: 0.75rem; color: rgba(34,34,34,0.5); font-weight: 600; }
+        .stat-card .info .label { font-size: 0.8rem; color: #52606D; font-weight: 600; }
         .stat-card .icon {
             width: 48px; height: 48px;
             border-radius: 50%;
@@ -170,37 +190,79 @@
             flex-shrink: 0;
         }
 
+        /* ===== DASHBOARD HOME VIEW ===== */
+        .quick-actions-bar {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.5rem;
+        }
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.2rem;
+        }
+        .dash-panel {
+            background: var(--pure-white);
+            border-radius: 14px;
+            border: 1px solid rgba(0,0,0,0.04);
+            padding: 1.3rem;
+            box-shadow: var(--shadow-card);
+        }
+        .dash-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.7rem;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+        }
+        .dash-panel-header h3 { font-family: var(--font-serif); font-size: 1.15rem; color: var(--deep-navy); }
+        .mini-list { display: flex; flex-direction: column; gap: 0.65rem; }
+        .mini-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.8rem;
+            padding: 0.7rem 0.85rem;
+            background: #fafafa;
+            border-radius: 10px;
+            border: 1px solid rgba(0,0,0,0.04);
+        }
+        .mini-item .mini-title { font-size: 0.9rem; font-weight: 700; color: var(--deep-navy); }
+        .mini-item .mini-meta { font-size: 0.75rem; color: #616E7C; margin-top: 0.15rem; }
+
         /* ===== TABS ===== */
         .tab-bar {
             display: flex;
             gap: 0.4rem;
             background: var(--light-gray);
-            padding: 0.3rem;
+            padding: 0.35rem;
             border-radius: 12px;
             margin-bottom: 1.5rem;
             flex-wrap: wrap;
         }
         .tab-btn {
             flex: 1;
-            padding: 0.5rem 0.8rem;
+            padding: 0.55rem 0.8rem;
             border-radius: 10px;
             font-weight: 700;
-            font-size: 0.8rem;
-            color: rgba(34,34,34,0.5);
-            transition: all 0.3s;
+            font-size: 0.85rem;
+            color: #52606D;
+            transition: all 0.25s;
             background: transparent;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 0.3rem;
-            min-width: 80px;
+            gap: 0.4rem;
+            min-width: 90px;
             touch-action: manipulation;
             border: none;
             font-family: var(--font-ar);
         }
-        .tab-btn.active { background: var(--matte-gold); color: #000; box-shadow: 0 2px 15px rgba(176,141,87,0.15); }
-        .tab-btn:hover:not(.active) { color: var(--charcoal); background: rgba(0,0,0,0.02); }
+        .tab-btn.active { background: var(--matte-gold); color: #ffffff; box-shadow: 0 2px 15px rgba(176,141,87,0.25); }
+        .tab-btn:hover:not(.active) { color: var(--charcoal); background: rgba(0,0,0,0.04); }
 
         /* ===== EDITOR SECTIONS ===== */
         .editor-section {
@@ -219,10 +281,10 @@
             gap: 0.8rem;
             margin-bottom: 1.5rem;
             padding-bottom: 1rem;
-            border-bottom: 1px solid rgba(0,0,0,0.05);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
         }
         .section-header h2 { font-family: var(--font-serif); font-size: 1.3rem; color: var(--deep-navy); }
-        .section-header .sub { font-size: 0.8rem; color: rgba(34,34,34,0.4); display: block; }
+        .section-header .sub { font-size: 0.82rem; color: #616E7C; display: block; margin-top: 0.15rem; }
 
         /* ===== FORMS ===== */
         .form-group { margin-bottom: 1.2rem; }
@@ -238,25 +300,35 @@
         }
         .form-group input,
         .form-group textarea,
-        .form-group select {
+        .form-group select,
+        .filter-select {
             width: 100%;
             padding: 0.7rem 1rem;
-            border: 1px solid rgba(0,0,0,0.08);
+            border: 1px solid rgba(16, 42, 67, 0.12);
             border-radius: 10px;
             font-size: 0.95rem;
             font-family: var(--font-ar);
             background: #fafafa;
             color: var(--charcoal);
-            transition: all 0.3s;
+            transition: all 0.25s;
+        }
+        .form-group select,
+        .filter-select {
             -webkit-appearance: none;
             appearance: none;
+            padding-left: 2.2rem;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23102A43' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: left 0.85rem center;
+            cursor: pointer;
         }
         .form-group input:focus,
         .form-group textarea:focus,
-        .form-group select:focus {
+        .form-group select:focus,
+        .filter-select:focus {
             border-color: var(--matte-gold);
-            background: #fff;
-            box-shadow: 0 0 0 4px rgba(176,141,87,0.08);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(176,141,87,0.1);
             outline: none;
         }
         .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -269,7 +341,7 @@
             transform: translateY(-50%);
             background: none;
             border: none;
-            color: rgba(34,34,34,0.3);
+            color: #616E7C;
             cursor: pointer;
             font-size: 1rem;
             padding: 0.4rem;
@@ -277,34 +349,55 @@
         }
         .image-preview-box {
             margin-top: 0.6rem;
-            max-width: 150px;
+            max-width: 160px;
             border-radius: 8px;
             display: none;
-            border: 2px dashed rgba(0,0,0,0.08);
-            padding: 0.2rem;
+            border: 2px dashed rgba(0,0,0,0.1);
+            padding: 0.25rem;
         }
         .image-preview-box img { width: 100%; border-radius: 6px; display: block; }
         .tags-container { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
         .tag-pill {
             background: var(--matte-gold-light);
-            padding: 0.2rem 0.7rem;
+            padding: 0.25rem 0.75rem;
             border-radius: 20px;
-            font-size: 0.7rem;
+            font-size: 0.75rem;
             color: var(--deep-navy);
             font-weight: 600;
             display: inline-flex;
             align-items: center;
-            gap: 0.3rem;
+            gap: 0.35rem;
         }
-        .tag-pill .remove-tag { cursor: pointer; color: #dc2626; font-size: 0.7rem; touch-action: manipulation; }
+        .tag-pill .remove-tag { cursor: pointer; color: #dc2626; font-size: 0.75rem; touch-action: manipulation; }
 
-        /* ===== CUSTOM FORMAT BAR ===== */
+        /* ===== SEO SNIPPET PREVIEW ===== */
+        .seo-snippet-card {
+            background: #ffffff;
+            border: 1px solid rgba(16, 42, 67, 0.1);
+            border-radius: 10px;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1.2rem;
+        }
+        .seo-snippet-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: #52606D;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .seo-snippet-url { font-size: 0.78rem; color: #188038; direction: ltr; text-align: right; margin-bottom: 0.2rem; word-break: break-all; }
+        .seo-snippet-title { font-size: 1.05rem; color: #1a0dab; font-weight: 700; margin-bottom: 0.25rem; }
+        .seo-snippet-desc { font-size: 0.84rem; color: #4d5156; line-height: 1.5; }
+
+        /* ===== CUSTOM FORMAT BAR & SPLIT EDITOR ===== */
         .custom-format-bar {
             display: flex;
             gap: 0.8rem;
             background: #f8f9fa;
             padding: 0.8rem;
-            border: 1px solid rgba(0,0,0,0.06);
+            border: 1px solid rgba(0,0,0,0.08);
             border-radius: 10px 10px 0 0;
             align-items: center;
             flex-wrap: wrap;
@@ -313,19 +406,19 @@
         .custom-format-bar select {
             padding: 0.4rem 0.6rem;
             border-radius: 6px;
-            border: 1px solid rgba(0,0,0,0.1);
-            font-family: var(--font-ar, 'Tajawal', sans-serif);
+            border: 1px solid rgba(0,0,0,0.12);
+            font-family: var(--font-ar);
             font-size: 0.85rem;
             cursor: pointer;
             outline: none;
             background: #fff;
             color: #2c3e50;
+            width: auto;
         }
-        .custom-format-bar select:focus { border-color: var(--matte-gold); }
         .color-picker-wrap {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
+            gap: 0.4rem;
             font-size: 0.85rem;
             font-weight: 700;
             color: #2c3e50;
@@ -338,9 +431,16 @@
             background: none;
             cursor: pointer;
         }
-        .custom-format-bar .btn-sm {
-            padding: 0.3rem 0.8rem;
-            font-size: 0.75rem;
+        .editor-split-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.2rem;
+            align-items: start;
+        }
+        @media (min-width: 1024px) {
+            .editor-split-grid {
+                grid-template-columns: 1.15fr 0.85fr;
+            }
         }
 
         /* ===== EASYMDE OVERRIDES ===== */
@@ -348,7 +448,7 @@
             border-radius: 0 !important;
             border-top: none !important;
             background: #f8f9fa !important;
-            border-color: rgba(0,0,0,0.06) !important;
+            border-color: rgba(0,0,0,0.08) !important;
             padding: 8px !important;
         }
         .editor-toolbar button {
@@ -366,33 +466,40 @@
         }
         .CodeMirror {
             border-radius: 0 0 10px 10px !important;
-            min-height: 300px !important;
-            border-color: rgba(0,0,0,0.06) !important;
-            font-family: var(--font-ar, 'Tajawal', sans-serif) !important;
-            font-size: 1.15rem !important;
-            line-height: 1.9 !important;
+            min-height: 340px !important;
+            border-color: rgba(0,0,0,0.08) !important;
+            font-family: var(--font-ar) !important;
+            font-size: 1.08rem !important;
+            line-height: 1.85 !important;
         }
         .CodeMirror-focused { border-color: var(--matte-gold) !important; }
-        .editor-preview, .editor-preview-side {
-            font-family: var(--font-ar, 'Tajawal', sans-serif) !important;
-            font-size: 1.15rem !important;
-            line-height: 2 !important;
-        }
         .preview-area {
             background: #fff;
-            padding: 1.5rem;
+            padding: 1.3rem;
             border-radius: 12px;
-            margin-top: 0.8rem;
-            max-height: 400px;
+            min-height: 380px;
+            max-height: 480px;
             overflow-y: auto;
             font-family: var(--font-serif);
-            font-size: 1rem;
+            font-size: 1.05rem;
             line-height: 2;
-            border: 1px solid rgba(0,0,0,0.06);
+            border: 1px solid rgba(0,0,0,0.08);
             box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
         }
 
-        /* ===== ITEMS LIST ===== */
+        /* ===== FILTERS & ITEMS LIST ===== */
+        .list-controls {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .filter-select {
+            width: auto;
+            min-width: 135px;
+            padding: 0.5rem 1rem 0.5rem 2.1rem;
+            font-size: 0.85rem;
+        }
         .items-list { display: grid; gap: 0.8rem; }
         .item-card {
             display: flex;
@@ -401,8 +508,8 @@
             padding: 1rem 1.2rem;
             background: #fff;
             border-radius: 12px;
-            border: 1px solid rgba(0,0,0,0.05);
-            transition: all 0.3s ease;
+            border: 1px solid rgba(0,0,0,0.06);
+            transition: all 0.25s ease;
             flex-wrap: wrap;
             gap: 0.8rem;
             border-right: 4px solid var(--light-gray);
@@ -410,10 +517,53 @@
         .item-card[data-status="published"] { border-right-color: #059669; }
         .item-card[data-status="draft"] { border-right-color: #d97706; }
         .item-card[data-status="archived"] { border-right-color: #6b7280; }
-        .item-card:hover { border-color: var(--matte-gold); box-shadow: var(--shadow-hover); transform: translateX(-4px); }
-        .item-card .info h4 { font-size: 0.95rem; color: var(--deep-navy); font-family: var(--font-serif); font-weight: 700; }
-        .item-card .meta { font-size: 0.7rem; color: rgba(34,34,34,0.4); display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 0.3rem; }
-        .item-card .actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+        .item-card:hover { border-color: var(--matte-gold); box-shadow: var(--shadow-hover); transform: translateX(-3px); }
+        .item-card .info h4 { font-size: 1rem; color: var(--deep-navy); font-family: var(--font-serif); font-weight: 700; }
+        .item-card .meta { font-size: 0.78rem; color: #52606D; display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 0.35rem; align-items: center; }
+        .item-card .actions { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            padding: 0.15rem 0.55rem;
+            border-radius: 20px;
+            font-size: 0.72rem;
+            font-weight: 700;
+        }
+        .status-badge.published { background: rgba(5,150,105,0.12); color: #047857; }
+        .status-badge.draft { background: rgba(217,119,6,0.12); color: #b45309; }
+        .status-badge.archived { background: rgba(107,114,128,0.12); color: #4b5563; }
+
+        /* ===== CUSTOM MODAL ===== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(11, 17, 27, 0.6);
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 1rem;
+        }
+        .modal-backdrop.show { display: flex; }
+        .modal-card {
+            background: #fff;
+            border-radius: 16px;
+            max-width: 420px;
+            width: 100%;
+            padding: 1.6rem;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+            border: 1px solid rgba(176,141,87,0.2);
+            animation: modalPop 0.2s ease-out;
+        }
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.94); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-card h3 { font-family: var(--font-serif); font-size: 1.25rem; color: var(--deep-navy); margin-bottom: 0.5rem; }
+        .modal-card p { font-size: 0.92rem; color: #52606D; line-height: 1.6; margin-bottom: 1.4rem; }
+        .modal-actions { display: flex; gap: 0.6rem; justify-content: flex-end; }
 
         /* ===== TOAST ===== */
         .toast {
@@ -426,7 +576,7 @@
             border-radius: 12px;
             box-shadow: 0 10px 40px rgba(0,0,0,0.2);
             z-index: 9999;
-            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            transition: all 0.35s cubic-bezier(0.68, -0.55, 0.265, 1.55);
             opacity: 0;
             transform: translateY(30px) scale(0.9);
             font-weight: 500;
@@ -457,17 +607,17 @@
 
         /* ===== SEARCH ===== */
         .search-wrap { display: flex; align-items: center; position: relative; }
-        .search-wrap i { position: absolute; left: 12px; color: rgba(34,34,34,0.3); pointer-events: none; font-size: 0.9rem; }
+        .search-wrap i { position: absolute; left: 12px; color: #616E7C; pointer-events: none; font-size: 0.9rem; }
         .search-wrap input {
-            padding: 0.5rem 2.2rem 0.5rem 0.8rem;
+            padding: 0.5rem 0.9rem 0.5rem 2.2rem;
             border-radius: 8px;
-            border: 1px solid rgba(0,0,0,0.06);
+            border: 1px solid rgba(16, 42, 67, 0.12);
             font-family: var(--font-ar);
             font-size: 0.85rem;
             width: 200px;
             outline: none;
             background: #fafafa;
-            transition: all 0.3s;
+            transition: all 0.25s;
         }
         .search-wrap input:focus { border-color: var(--matte-gold); background: #fff; box-shadow: 0 0 0 3px rgba(176,141,87,0.08); }
 
@@ -479,7 +629,6 @@
         @media (max-width: 1024px) {
             .sidebar { width: 220px; }
             .main-content { margin-right: 220px; max-width: calc(100vw - 220px); padding: 1.2rem; }
-            .form-row { grid-template-columns: 1fr 1fr; }
         }
         @media (max-width: 820px) {
             .sidebar { transform: translateX(110%); width: 280px; box-shadow: -10px 0 40px rgba(0,0,0,0.2); }
@@ -489,12 +638,7 @@
             .main-content { margin-right: 0; max-width: 100vw; padding: 1rem; }
             .stats { grid-template-columns: repeat(2, 1fr); }
             .form-row { grid-template-columns: 1fr; }
-            .dashboard-header .greeting { font-size: 1rem; }
-            .search-wrap input { width: 140px; font-size: 0.8rem; }
-            .custom-format-bar { gap: 0.5rem; padding: 0.5rem; }
-            .custom-format-bar select { font-size: 0.75rem; padding: 0.3rem 0.4rem; }
-            .color-picker-wrap { font-size: 0.75rem; }
-            .color-picker-wrap input[type="color"] { height: 24px; width: 24px; }
+            .search-wrap input { width: 150px; font-size: 0.8rem; }
         }
         @media (max-width: 480px) {
             .main-content { padding: 0.7rem; }
@@ -505,25 +649,13 @@
             .editor-section { padding: 1rem; }
             .section-header h2 { font-size: 1.1rem; }
             .dashboard-header { padding: 0.8rem 1rem; }
-            .dashboard-header .actions { gap: 0.4rem; }
-            .btn-sm { padding: 0.4rem 0.8rem; font-size: 0.7rem; }
-            .tab-btn { font-size: 0.7rem; padding: 0.4rem 0.5rem; min-width: 60px; }
-            .item-card { padding: 0.8rem 1rem; }
-            .item-card .info h4 { font-size: 0.85rem; }
-            .search-wrap input { width: 120px; font-size: 0.75rem; }
-            .toast { font-size: 0.8rem; padding: 0.6rem 1rem; bottom: 1rem; left: 1rem; }
+            .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.76rem; }
             .sidebar { width: 100%; }
-            .sidebar-header { padding: 1.2rem 1rem; }
-            .sidebar-header h2 { font-size: 1rem; }
-            .nav-item { padding: 0.7rem 1.2rem; font-size: 0.85rem; }
-            .CodeMirror { min-height: 200px !important; font-size: 1rem !important; }
-            .preview-area { max-height: 250px; font-size: 0.9rem; padding: 1rem; }
+            .CodeMirror { min-height: 220px !important; font-size: 1rem !important; }
+            .preview-area { min-height: 200px; max-height: 280px; font-size: 0.95rem; padding: 1rem; }
             .custom-format-bar { flex-direction: column; align-items: stretch; }
-            .custom-format-bar select, .custom-format-bar .color-picker-wrap { width: 100%; }
+            .custom-format-bar select { width: 100%; }
         }
-        .sidebar::-webkit-scrollbar { width: 4px; }
-        .sidebar::-webkit-scrollbar-track { background: transparent; }
-        .sidebar::-webkit-scrollbar-thumb { background: var(--matte-gold); border-radius: 4px; }
     </style>
 </head>
 <body>
@@ -531,10 +663,21 @@
     <!-- ===== TOAST ===== -->
     <div class="toast" id="toast"></div>
 
+    <!-- ===== CONFIRM MODAL ===== -->
+    <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+        <div class="modal-card">
+            <h3 id="confirmModalTitle">تأكيد الإجراء</h3>
+            <p id="confirmModalMessage"></p>
+            <div class="modal-actions">
+                <button type="button" class="btn-sm outline" id="confirmModalCancel">إلغاء</button>
+                <button type="button" class="btn-sm danger" id="confirmModalOk">تأكيد</button>
+            </div>
+        </div>
+    </div>
+
     <!-- ===== SIDEBAR OVERLAY ===== -->
     <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar(false)"></div>
 
-    <!-- ===== LAYOUT ===== -->
     <div class="admin-layout">
 
         <!-- ===== SIDEBAR ===== -->
@@ -545,16 +688,16 @@
                 <p>إدارة المحتوى والأخبار</p>
             </div>
             <nav class="sidebar-nav">
-                <a href="#" class="nav-item active" onclick="switchView('dashboard')">
+                <a href="#" class="nav-item active" onclick="switchView('dashboard'); return false;">
                     <i class="fas fa-chart-pie"></i> <span>لوحة القيادة</span>
                 </a>
-                <a href="#" class="nav-item" onclick="switchView('articles')">
+                <a href="#" class="nav-item" onclick="switchView('articles'); return false;">
                     <i class="fas fa-file-contract"></i> <span>المقالات</span>
                 </a>
-                <a href="#" class="nav-item" onclick="switchView('news')">
+                <a href="#" class="nav-item" onclick="switchView('news'); return false;">
                     <i class="fas fa-newspaper"></i> <span>الأخبار</span>
                 </a>
-                <a href="#" class="nav-item" onclick="switchView('settings')">
+                <a href="#" class="nav-item" onclick="switchView('settings'); return false;">
                     <i class="fas fa-shield-alt"></i> <span>الأمان</span>
                 </a>
             </nav>
@@ -577,6 +720,12 @@
                 </div>
             </header>
 
+            <!-- ===== SESSION EXPIRY BANNER ===== -->
+            <div class="session-banner" id="sessionBanner">
+                <span><i class="fas fa-clock"></i> تنبيه: ستنتهي جلستك خلال أقل من 5 دقائق. يُنصح بحفظ عملك الآن.</span>
+                <button type="button" class="btn-sm outline" onclick="document.getElementById('sessionBanner').classList.remove('show')">إخفاء</button>
+            </div>
+
             <!-- ===== STATS ===== -->
             <div class="stats" id="statsContainer">
                 <div class="stat-card">
@@ -597,6 +746,38 @@
                 </div>
             </div>
 
+            <!-- ===== VIEW: DASHBOARD HOME ===== -->
+            <div id="view-dashboard" class="tab-content active">
+                <div class="quick-actions-bar">
+                    <button type="button" class="btn-sm gold" onclick="openNewArticle()">
+                        <i class="fas fa-plus"></i> مقال قانوني جديد
+                    </button>
+                    <button type="button" class="btn-sm outline" onclick="openNewNews()">
+                        <i class="fas fa-plus"></i> خبر جديد
+                    </button>
+                </div>
+                <div class="dashboard-grid">
+                    <section class="dash-panel">
+                        <div class="dash-panel-header">
+                            <h3>📄 أحدث المقالات</h3>
+                            <button type="button" class="btn-sm outline" onclick="switchView('articles'); switchInnerTab('articlesList');">عرض الكل</button>
+                        </div>
+                        <div class="mini-list" id="dashRecentArticles">
+                            <div style="text-align:center;padding:1.2rem;color:#616E7C;">⏳ جاري التحميل...</div>
+                        </div>
+                    </section>
+                    <section class="dash-panel">
+                        <div class="dash-panel-header">
+                            <h3>📰 أحدث الأخبار</h3>
+                            <button type="button" class="btn-sm outline" onclick="switchView('news'); switchInnerTab('newsList');">عرض الكل</button>
+                        </div>
+                        <div class="mini-list" id="dashRecentNews">
+                            <div style="text-align:center;padding:1.2rem;color:#616E7C;">⏳ جاري التحميل...</div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+
             <!-- ===== VIEW: ARTICLES ===== -->
             <div id="view-articles" class="tab-content">
                 <div class="tab-bar">
@@ -604,7 +785,6 @@
                     <button class="tab-btn" onclick="switchInnerTab('articlesList')">📖 إدارة</button>
                 </div>
 
-                <!-- محرر المقالات -->
                 <div id="tab-articlesEditor" class="tab-content active">
                     <section class="editor-section">
                         <div class="section-header">
@@ -613,7 +793,7 @@
                                 <span class="sub" id="articleEditorSub">اكتب المقالات القانونية بتنسيق احترافي.</span>
                             </div>
                             <button class="btn-sm outline hidden" onclick="resetArticleForm()" id="cancelArticleEdit">
-                                <i class="fas fa-times"></i> إلغاء
+                                <i class="fas fa-times"></i> إلغاء التعديل
                             </button>
                         </div>
                         <form id="articleForm">
@@ -622,7 +802,7 @@
 
                             <div class="form-group">
                                 <label for="articleTitle">عنوان المقال <span style="color:var(--matte-gold);">*</span></label>
-                                <input type="text" id="articleTitle" placeholder="مثال: الدفوع الشكلية في دعاوى البطلان..." required />
+                                <input type="text" id="articleTitle" placeholder="مثال: الدفوع الشكلية في دعاوى البطلان..." required oninput="updateSeoSnippet()" />
                             </div>
                             <div class="form-row">
                                 <div class="form-group">
@@ -665,17 +845,31 @@
                                     <div class="image-preview-box" id="articleImgPreview"><img id="articleImgElement" src="" alt="معاينة" /></div>
                                 </div>
                                 <div class="form-group">
-                                    <label for="articleDescription">الوصف <span style="font-weight:400;font-size:0.7rem;" id="articleDescCounter">0/160</span></label>
-                                    <textarea id="articleDescription" rows="3" placeholder="ملخص المقال..." maxlength="160" oninput="updateCharCount(this,'articleDescCounter')"></textarea>
+                                    <label for="articleDescription">الوصف (SEO) <span style="font-weight:400;font-size:0.75rem;" id="articleDescCounter">0/160</span></label>
+                                    <textarea id="articleDescription" rows="3" placeholder="ملخص المقال لمحركات البحث..." maxlength="160" oninput="updateCharCount(this,'articleDescCounter'); updateSeoSnippet();"></textarea>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label for="articleTags">الوسوم <button type="button" class="btn-sm outline" onclick="suggestTags('article')" style="padding:0.1rem 0.6rem;font-size:0.65rem;"><i class="fas fa-magic"></i> اقتراح</button></label>
-                                <input type="text" id="articleTags" placeholder="افصل بين الوسوم بفاصلة" />
-                                <div class="tags-container" id="articleTagsPreview"></div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="seoKeyword">الكلمة المفتاحية (SEO)</label>
+                                    <input type="text" id="seoKeyword" placeholder="مثال: الدفوع الشكلية، قانون المرافعات" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="articleTags">الوسوم <button type="button" class="btn-sm outline" onclick="suggestTags('article')" style="padding:0.15rem 0.6rem;font-size:0.7rem;"><i class="fas fa-magic"></i> اقتراح</button></label>
+                                    <input type="text" id="articleTags" placeholder="افصل بين الوسوم بفاصلة" />
+                                    <div class="tags-container" id="articleTagsPreview"></div>
+                                </div>
                             </div>
 
-                            <!-- ===== شريط التنسيق ===== -->
+                            <!-- معاينة نتيجة بحث جوجل -->
+                            <div class="seo-snippet-card">
+                                <div class="seo-snippet-label"><i class="fab fa-google"></i> معاينة نتيجة بحث جوجل</div>
+                                <div class="seo-snippet-url" id="seoSnippetUrl">https://ostazlaw.com/blog/articles/...</div>
+                                <div class="seo-snippet-title" id="seoSnippetTitle">عنوان المقال القانوني</div>
+                                <div class="seo-snippet-desc" id="seoSnippetDesc">سيظهر هنا ملخص المقال كما يراه الزائر في نتائج البحث.</div>
+                            </div>
+
+                            <!-- شريط التنسيق -->
                             <div class="custom-format-bar">
                                 <span style="font-weight:700;color:var(--deep-navy);margin-left:0.5rem;">🎨 تنسيق النص:</span>
                                 <select id="fontFamilySelect" onchange="applyFormat('font-family', this.value); this.selectedIndex=0;">
@@ -684,7 +878,6 @@
                                     <option value="Amiri">Amiri</option>
                                     <option value="Cairo">Cairo</option>
                                     <option value="Playfair Display">Playfair Display</option>
-                                    <option value="Montserrat">Montserrat</option>
                                     <option value="Arial">Arial</option>
                                 </select>
                                 <select id="fontSizeSelect" onchange="applyFormat('font-size', this.value); this.selectedIndex=0;">
@@ -694,7 +887,6 @@
                                     <option value="22px">كبير (22px)</option>
                                     <option value="28px">كبير جداً (28px)</option>
                                     <option value="36px">عنوان رئيسي (36px)</option>
-                                    <option value="48px">عنوان عملاق (48px)</option>
                                 </select>
                                 <div class="color-picker-wrap">
                                     <label>🎨 لون:</label>
@@ -704,33 +896,31 @@
                                     <label>🖍️ خلفية:</label>
                                     <input type="color" id="bgColorPicker" onchange="applyFormat('background-color', this.value)" value="#FFF9E6" title="لون الخلفية">
                                 </div>
-                                <button type="button" class="btn-sm outline" onclick="removeFormat()" style="padding:0.3rem 1rem;font-size:0.75rem;">
+                                <button type="button" class="btn-sm outline" onclick="removeFormat()">
                                     <i class="fas fa-eraser"></i> إزالة التنسيق
                                 </button>
                             </div>
 
-                            <!-- محرر EasyMDE -->
-                            <div class="form-group">
-                                <label for="articleContent">المحتوى <span style="color:var(--matte-gold);">*</span></label>
-                                <textarea id="articleContent" placeholder="اكتب المحتوى هنا... استخدم شريط التنسيق العلوي لتغيير الحجم واللون والنوع، وزر 'رابط' في الشريط السفلي لإضافة روابط."></textarea>
+                            <!-- المحرر + المعاينة جنباً إلى جنب -->
+                            <div class="editor-split-grid">
+                                <div class="form-group">
+                                    <label for="articleContent">المحتوى <span style="color:var(--matte-gold);">*</span></label>
+                                    <textarea id="articleContent" placeholder="اكتب المحتوى هنا..."></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-desktop"></i> المعاينة الفورية</label>
+                                    <div class="preview-area" id="articlePreview">📄 ستظهر المعاينة هنا...</div>
+                                </div>
                             </div>
 
-                            <!-- معاينة -->
-                            <div class="form-group">
-                                <label><i class="fas fa-desktop"></i> معاينة</label>
-                                <div class="preview-area" id="articlePreview">📄 ستظهر المعاينة هنا...</div>
-                            </div>
-
-                            <!-- أزرار الحفظ -->
-                            <div style="display:flex; gap:0.8rem; flex-wrap:wrap; margin-top:1.5rem;">
-                                <button type="submit" class="btn-sm gold" id="articleSaveBtn" style="padding:0.7rem 2.5rem;font-size:1rem;"><i class="fas fa-save"></i> حفظ المقال</button>
+                            <div style="display:flex; gap:0.8rem; flex-wrap:wrap; margin-top:1rem;">
+                                <button type="submit" class="btn-sm gold" id="articleSaveBtn" style="padding:0.7rem 2.2rem;font-size:0.98rem;"><i class="fas fa-save"></i> حفظ المقال</button>
                                 <button type="button" class="btn-sm outline" onclick="resetArticleForm()"><i class="fas fa-eraser"></i> تفريغ</button>
                             </div>
                         </form>
                     </section>
                 </div>
 
-                <!-- قائمة المقالات -->
                 <div id="tab-articlesList" class="tab-content">
                     <section class="editor-section">
                         <div class="section-header">
@@ -738,13 +928,33 @@
                                 <h2>📖 أرشيف المقالات</h2>
                                 <span class="sub">إدارة جميع المقالات وتعديلها.</span>
                             </div>
-                            <div class="search-wrap">
-                                <i class="fas fa-search"></i>
-                                <input type="text" id="searchArticles" placeholder="بحث..." oninput="renderArticles()" />
+                            <div class="list-controls">
+                                <select id="filterArticleStatus" class="filter-select" onchange="renderArticles()">
+                                    <option value="">كل الحالات</option>
+                                    <option value="published">منشور</option>
+                                    <option value="draft">مسودة</option>
+                                    <option value="archived">أرشيف</option>
+                                </select>
+                                <select id="filterArticleCategory" class="filter-select" onchange="renderArticles()">
+                                    <option value="">كل التصنيفات</option>
+                                    <option value="general">عام</option>
+                                    <option value="civil">مدني</option>
+                                    <option value="commercial">تجاري</option>
+                                    <option value="criminal">جنائي</option>
+                                    <option value="family">أحوال شخصية</option>
+                                    <option value="administrative">إداري</option>
+                                    <option value="constitutional">دستوري</option>
+                                    <option value="labor">عمالي</option>
+                                    <option value="arbitration">تحكيم</option>
+                                </select>
+                                <div class="search-wrap">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" id="searchArticles" placeholder="بحث..." oninput="renderArticles()" />
+                                </div>
                             </div>
                         </div>
                         <div id="articlesList" class="items-list">
-                            <div style="text-align:center;padding:2rem;color:rgba(34,34,34,0.4);">⏳ جاري التحميل...</div>
+                            <div style="text-align:center;padding:2rem;color:#616E7C;">⏳ جاري التحميل...</div>
                         </div>
                     </section>
                 </div>
@@ -765,7 +975,7 @@
                                 <span class="sub" id="newsEditorSub">أنشئ خبراً جديداً للمؤسسة.</span>
                             </div>
                             <button class="btn-sm outline hidden" onclick="resetNewsForm()" id="cancelNewsEdit">
-                                <i class="fas fa-times"></i> إلغاء
+                                <i class="fas fa-times"></i> إلغاء التعديل
                             </button>
                         </div>
                         <form id="newsForm">
@@ -813,21 +1023,23 @@
                                     <div class="image-preview-box" id="newsImgPreview"><img id="newsImgElement" src="" alt="معاينة" /></div>
                                 </div>
                                 <div class="form-group">
-                                    <label for="newsDescription">الوصف <span style="font-weight:400;font-size:0.7rem;" id="newsDescCounter">0/160</span></label>
+                                    <label for="newsDescription">الوصف <span style="font-weight:400;font-size:0.75rem;" id="newsDescCounter">0/160</span></label>
                                     <textarea id="newsDescription" rows="3" placeholder="ملخص الخبر..." maxlength="160" oninput="updateCharCount(this,'newsDescCounter')"></textarea>
                                 </div>
                             </div>
-                            <div class="form-group">
-                                <label for="newsLink">رابط مخصص (اختياري)</label>
-                                <input type="url" id="newsLink" placeholder="https://example.com/news-detail" />
-                            </div>
-                            <div class="form-group">
-                                <label for="newsTags">الوسوم <button type="button" class="btn-sm outline" onclick="suggestTags('news')" style="padding:0.1rem 0.6rem;font-size:0.65rem;"><i class="fas fa-magic"></i> اقتراح</button></label>
-                                <input type="text" id="newsTags" placeholder="افصل بين الوسوم بفاصلة" />
-                                <div class="tags-container" id="newsTagsPreview"></div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="newsLink">رابط مخصص (اختياري)</label>
+                                    <input type="url" id="newsLink" placeholder="https://example.com/news-detail" />
+                                </div>
+                                <div class="form-group">
+                                    <label for="newsTags">الوسوم <button type="button" class="btn-sm outline" onclick="suggestTags('news')" style="padding:0.15rem 0.6rem;font-size:0.7rem;"><i class="fas fa-magic"></i> اقتراح</button></label>
+                                    <input type="text" id="newsTags" placeholder="افصل بين الوسوم بفاصلة" />
+                                    <div class="tags-container" id="newsTagsPreview"></div>
+                                </div>
                             </div>
 
-                            <!-- ===== شريط التنسيق ===== -->
+                            <!-- شريط التنسيق -->
                             <div class="custom-format-bar">
                                 <span style="font-weight:700;color:var(--deep-navy);margin-left:0.5rem;">🎨 تنسيق النص:</span>
                                 <select onchange="applyFormat('font-family', this.value); this.selectedIndex=0;">
@@ -836,7 +1048,6 @@
                                     <option value="Amiri">Amiri</option>
                                     <option value="Cairo">Cairo</option>
                                     <option value="Playfair Display">Playfair Display</option>
-                                    <option value="Montserrat">Montserrat</option>
                                     <option value="Arial">Arial</option>
                                 </select>
                                 <select onchange="applyFormat('font-size', this.value); this.selectedIndex=0;">
@@ -846,7 +1057,6 @@
                                     <option value="22px">كبير (22px)</option>
                                     <option value="28px">كبير جداً (28px)</option>
                                     <option value="36px">عنوان رئيسي (36px)</option>
-                                    <option value="48px">عنوان عملاق (48px)</option>
                                 </select>
                                 <div class="color-picker-wrap">
                                     <label>🎨 لون:</label>
@@ -856,26 +1066,24 @@
                                     <label>🖍️ خلفية:</label>
                                     <input type="color" onchange="applyFormat('background-color', this.value)" value="#FFF9E6" title="لون الخلفية">
                                 </div>
-                                <button type="button" class="btn-sm outline" onclick="removeFormat()" style="padding:0.3rem 1rem;font-size:0.75rem;">
+                                <button type="button" class="btn-sm outline" onclick="removeFormat()">
                                     <i class="fas fa-eraser"></i> إزالة التنسيق
                                 </button>
                             </div>
 
-                            <!-- محرر EasyMDE -->
-                            <div class="form-group">
-                                <label for="newsContent">المحتوى <span style="color:var(--matte-gold);">*</span></label>
-                                <textarea id="newsContent" placeholder="اكتب نص الخبر هنا..."></textarea>
+                            <div class="editor-split-grid">
+                                <div class="form-group">
+                                    <label for="newsContent">المحتوى <span style="color:var(--matte-gold);">*</span></label>
+                                    <textarea id="newsContent" placeholder="اكتب نص الخبر هنا..."></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label><i class="fas fa-desktop"></i> المعاينة الفورية</label>
+                                    <div class="preview-area" id="newsPreview">📰 ستظهر المعاينة هنا...</div>
+                                </div>
                             </div>
 
-                            <!-- معاينة -->
-                            <div class="form-group">
-                                <label><i class="fas fa-desktop"></i> معاينة</label>
-                                <div class="preview-area" id="newsPreview">📰 ستظهر المعاينة هنا...</div>
-                            </div>
-
-                            <!-- أزرار الحفظ -->
-                            <div style="display:flex; gap:0.8rem; flex-wrap:wrap; margin-top:1.5rem;">
-                                <button type="submit" class="btn-sm gold" id="newsSaveBtn" style="padding:0.7rem 2.5rem;font-size:1rem;"><i class="fas fa-save"></i> حفظ الخبر</button>
+                            <div style="display:flex; gap:0.8rem; flex-wrap:wrap; margin-top:1rem;">
+                                <button type="submit" class="btn-sm gold" id="newsSaveBtn" style="padding:0.7rem 2.2rem;font-size:0.98rem;"><i class="fas fa-save"></i> حفظ الخبر</button>
                                 <button type="button" class="btn-sm outline" onclick="resetNewsForm()"><i class="fas fa-eraser"></i> تفريغ</button>
                             </div>
                         </form>
@@ -889,13 +1097,29 @@
                                 <h2>📰 أرشيف الأخبار</h2>
                                 <span class="sub">إدارة جميع الأخبار وتعديلها.</span>
                             </div>
-                            <div class="search-wrap">
-                                <i class="fas fa-search"></i>
-                                <input type="text" id="searchNews" placeholder="بحث..." oninput="renderNews()" />
+                            <div class="list-controls">
+                                <select id="filterNewsStatus" class="filter-select" onchange="renderNews()">
+                                    <option value="">كل الحالات</option>
+                                    <option value="published">منشور</option>
+                                    <option value="draft">مسودة</option>
+                                    <option value="archived">أرشيف</option>
+                                </select>
+                                <select id="filterNewsCategory" class="filter-select" onchange="renderNews()">
+                                    <option value="">كل التصنيفات</option>
+                                    <option value="إنجاز قضائي">إنجاز قضائي</option>
+                                    <option value="فعالية">فعالية</option>
+                                    <option value="تطوير">تطوير</option>
+                                    <option value="اجتماع">اجتماع</option>
+                                    <option value="أخبار عامة">أخبار عامة</option>
+                                </select>
+                                <div class="search-wrap">
+                                    <i class="fas fa-search"></i>
+                                    <input type="text" id="searchNews" placeholder="بحث..." oninput="renderNews()" />
+                                </div>
                             </div>
                         </div>
                         <div id="newsList" class="items-list">
-                            <div style="text-align:center;padding:2rem;color:rgba(34,34,34,0.4);">⏳ جاري التحميل...</div>
+                            <div style="text-align:center;padding:2rem;color:#616E7C;">⏳ جاري التحميل...</div>
                         </div>
                     </section>
                 </div>
@@ -916,14 +1140,14 @@
                                 <label for="currentPassword">كلمة المرور الحالية</label>
                                 <div class="password-wrapper">
                                     <input type="password" id="currentPassword" placeholder="••••••••" required />
-                                    <button type="button" class="toggle-password" onclick="togglePassword('currentPassword',this)"><i class="fas fa-eye"></i></button>
+                                    <button type="button" class="toggle-password" onclick="togglePassword('currentPassword',this)" aria-label="إظهار كلمة المرور"><i class="fas fa-eye"></i></button>
                                 </div>
                             </div>
                             <div class="form-group">
                                 <label for="newPassword">كلمة المرور الجديدة</label>
                                 <div class="password-wrapper">
                                     <input type="password" id="newPassword" placeholder="••••••••" required minlength="8" />
-                                    <button type="button" class="toggle-password" onclick="togglePassword('newPassword',this)"><i class="fas fa-eye"></i></button>
+                                    <button type="button" class="toggle-password" onclick="togglePassword('newPassword',this)" aria-label="إظهار كلمة المرور"><i class="fas fa-eye"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -931,10 +1155,10 @@
                             <label for="confirmPassword">تأكيد الكلمة الجديدة</label>
                             <div class="password-wrapper">
                                 <input type="password" id="confirmPassword" placeholder="••••••••" required />
-                                <button type="button" class="toggle-password" onclick="togglePassword('confirmPassword',this)"><i class="fas fa-eye"></i></button>
+                                <button type="button" class="toggle-password" onclick="togglePassword('confirmPassword',this)" aria-label="إظهار كلمة المرور"><i class="fas fa-eye"></i></button>
                             </div>
                         </div>
-                        <button type="submit" class="btn-sm gold" style="padding:0.7rem 2.5rem;"><i class="fas fa-lock"></i> تحديث</button>
+                        <button type="submit" class="btn-sm gold" style="padding:0.7rem 2.2rem;"><i class="fas fa-lock"></i> تحديث كلمة المرور</button>
                     </form>
                 </section>
             </div>
@@ -942,48 +1166,125 @@
         </main>
     </div>
 
-    <!-- ========================================================== -->
-    <!-- JAVASCRIPT – الكامل المتكامل مع تنسيقات متقدمة -->
-    <!-- ========================================================== -->
     <script>
         (function() {
             'use strict';
 
             // ==========================================================
-            // 0. التحقق من المصادقة
+            // 0. المصادقة وحماية الطلبات
             // ==========================================================
-            function checkAuth() {
-                const token = sessionStorage.getItem('admin_token');
-                const expiry = sessionStorage.getItem('admin_expiry');
-                if (!token || !expiry || Date.now() > parseInt(expiry)) {
-                    window.location.href = '/admin/login.html';
-                }
+            function getAuthToken() {
+                return sessionStorage.getItem('admin_token') || '';
             }
-            checkAuth();
+
+            function checkAuth() {
+                const token = getAuthToken();
+                const expiry = parseInt(sessionStorage.getItem('admin_expiry') || '0', 10);
+                if (!token || !expiry || Date.now() > expiry) {
+                    sessionStorage.removeItem('admin_token');
+                    sessionStorage.removeItem('admin_expiry');
+                    window.location.href = '/admin/login.html';
+                    return false;
+                }
+                if (expiry - Date.now() <= 5 * 60 * 1000) {
+                    document.getElementById('sessionBanner')?.classList.add('show');
+                }
+                return true;
+            }
+            if (!checkAuth()) return;
+
+            async function authFetch(url, options = {}) {
+                const token = getAuthToken();
+                const headers = Object.assign({}, options.headers || {}, {
+                    'Authorization': `Bearer ${token}`
+                });
+                const response = await fetch(url, Object.assign({}, options, { headers }));
+                if (response.status === 401) {
+                    sessionStorage.removeItem('admin_token');
+                    sessionStorage.removeItem('admin_expiry');
+                    window.location.href = '/admin/login.html';
+                    throw new Error('انتهت الجلسة، يرجى تسجيل الدخول مجدداً.');
+                }
+                return response;
+            }
 
             // ==========================================================
-            // 1. التكوين
+            // 1. دوال الأمان والمساعدة
             // ==========================================================
-            const CONFIG = {
-                owner: 'malegal',
-                repo: 'mahmoud-legal',
-                branch: 'main',
-                articlesPath: 'blog/articles',
-                newsPath: 'blog/news'
+            function escapeHtml(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function sanitizeHtml(html) {
+                if (window.DOMPurify) {
+                    return window.DOMPurify.sanitize(html, { ADD_ATTR: ['style'] });
+                }
+                return escapeHtml(html);
+            }
+
+            const STATUS_LABELS = {
+                published: 'منشور',
+                draft: 'مسودة',
+                archived: 'مؤرشف'
             };
 
-            // ==========================================================
-            // 2. دوال مساعدة (TOAST, SIDEBAR, إلخ)
-            // ==========================================================
+            const CATEGORY_LABELS = {
+                general: 'عام',
+                civil: 'مدني',
+                commercial: 'تجاري',
+                criminal: 'جنائي',
+                family: 'أحوال شخصية',
+                administrative: 'إداري',
+                constitutional: 'دستوري',
+                labor: 'عمالي',
+                arbitration: 'تحكيم'
+            };
+
             function showToast(msg, type = 'success') {
                 const t = document.getElementById('toast');
                 const icons = { success: 'fa-check-circle', error: 'fa-exclamation-triangle', info: 'fa-info-circle' };
-                t.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> ${msg}`;
+                t.innerHTML = `<i class="fas ${icons[type] || icons.info}"></i> <span>${escapeHtml(msg)}</span>`;
                 t.className = 'toast ' + type + ' show';
                 clearTimeout(t._hide);
                 t._hide = setTimeout(() => t.classList.remove('show'), 4000);
             }
             window.showToast = showToast;
+
+            function showConfirm({ title = 'تأكيد الإجراء', message = '', confirmText = 'تأكيد', danger = true }) {
+                return new Promise((resolve) => {
+                    const modal = document.getElementById('confirmModal');
+                    const titleEl = document.getElementById('confirmModalTitle');
+                    const msgEl = document.getElementById('confirmModalMessage');
+                    const okBtn = document.getElementById('confirmModalOk');
+                    const cancelBtn = document.getElementById('confirmModalCancel');
+
+                    titleEl.textContent = title;
+                    msgEl.textContent = message;
+                    okBtn.textContent = confirmText;
+                    okBtn.className = danger ? 'btn-sm danger' : 'btn-sm gold';
+                    modal.classList.add('show');
+
+                    const cleanup = (result) => {
+                        modal.classList.remove('show');
+                        okBtn.removeEventListener('click', onOk);
+                        cancelBtn.removeEventListener('click', onCancel);
+                        modal.removeEventListener('click', onBackdrop);
+                        resolve(result);
+                    };
+                    const onOk = () => cleanup(true);
+                    const onCancel = () => cleanup(false);
+                    const onBackdrop = (e) => { if (e.target === modal) cleanup(false); };
+
+                    okBtn.addEventListener('click', onOk);
+                    cancelBtn.addEventListener('click', onCancel);
+                    modal.addEventListener('click', onBackdrop);
+                });
+            }
 
             window.toggleSidebar = function(open) {
                 const sidebar = document.getElementById('sidebar');
@@ -1016,42 +1317,48 @@
             };
 
             // ==========================================================
-            // 3. VIEWS & TABS
+            // 2. التنقل بين الشاشات والتبويبات
             // ==========================================================
             window.switchView = function(view) {
                 document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
-                document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-                if (view === 'dashboard') {
-                    document.querySelector('.nav-item[onclick*="dashboard"]')?.classList.add('active');
-                } else if (view === 'articles') {
-                    document.querySelector('.nav-item[onclick*="articles"]')?.classList.add('active');
-                    document.getElementById('view-articles').classList.add('active');
-                } else if (view === 'news') {
-                    document.querySelector('.nav-item[onclick*="news"]')?.classList.add('active');
-                    document.getElementById('view-news').classList.add('active');
-                } else if (view === 'settings') {
-                    document.querySelector('.nav-item[onclick*="settings"]')?.classList.add('active');
-                    document.getElementById('view-settings').classList.add('active');
-                }
+                document.querySelectorAll('.main-content > .tab-content').forEach(el => el.classList.remove('active'));
+
+                const nav = document.querySelector(`.nav-item[onclick*="'${view}'"]`);
+                if (nav) nav.classList.add('active');
+
+                const target = document.getElementById('view-' + view);
+                if (target) target.classList.add('active');
+
                 if (window.innerWidth <= 820) toggleSidebar(false);
             };
 
             window.switchInnerTab = function(tabId) {
-                const parent = document.activeElement?.closest('.tab-content') || document.querySelector(
-                    '.tab-content.active');
-                if (parent) {
-                    parent.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-                    parent.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-                    const target = document.getElementById('tab-' + tabId);
-                    if (target) target.classList.add('active');
-                    const btn = parent.querySelector(`.tab-btn[onclick*="${tabId}"]`);
-                    if (btn) btn.classList.add('active');
+                const target = document.getElementById('tab-' + tabId);
+                if (!target) return;
+                const parentView = target.closest('.tab-content')?.parentElement?.closest('.tab-content') || target.parentElement;
+                if (parentView) {
+                    parentView.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+                    parentView.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
                 }
+                target.classList.add('active');
+                const btn = parentView?.querySelector(`.tab-btn[onclick*="${tabId}"]`);
+                if (btn) btn.classList.add('active');
             };
-            document.getElementById('view-articles').classList.add('active');
+
+            window.openNewArticle = function() {
+                resetArticleForm();
+                switchView('articles');
+                switchInnerTab('articlesEditor');
+            };
+
+            window.openNewNews = function() {
+                resetNewsForm();
+                switchView('news');
+                switchInnerTab('newsEditor');
+            };
 
             // ==========================================================
-            // 4. EASYMDE – المحررين مع دعم الروابط والصور
+            // 3. EASYMDE + المعاينة الآمنة + الحفظ التلقائي
             // ==========================================================
             const commonToolbar = [
                 "undo", "redo", "|",
@@ -1067,8 +1374,8 @@
                 direction: 'rtl',
                 spellChecker: false,
                 toolbar: commonToolbar,
-                placeholder: 'اكتب المحتوى... استخدم شريط التنسيق العلوي للتحكم بالحجم واللون، وزر "رابط" لإضافة روابط.',
-                previewRender: function(text) { return marked.parse(text, { sanitize: false }); },
+                placeholder: 'اكتب المحتوى هنا...',
+                previewRender: function(text) { return sanitizeHtml(marked.parse(text)); },
                 renderingConfig: { singleLineBreaks: false }
             });
 
@@ -1077,31 +1384,95 @@
                 direction: 'rtl',
                 spellChecker: false,
                 toolbar: commonToolbar,
-                placeholder: 'اكتب نص الخبر... استخدم شريط التنسيق العلوي للتحكم بالحجم واللون، وزر "رابط" لإضافة روابط.',
-                previewRender: function(text) { return marked.parse(text, { sanitize: false }); },
+                placeholder: 'اكتب نص الخبر هنا...',
+                previewRender: function(text) { return sanitizeHtml(marked.parse(text)); },
                 renderingConfig: { singleLineBreaks: false }
             });
 
-            articleMDE.codemirror.on('change', function() { updatePreview('article'); });
-            newsMDE.codemirror.on('change', function() { updatePreview('news'); });
+            articleMDE.codemirror.on('change', function() {
+                updatePreview('article');
+                saveLocalDraft('article');
+            });
+            newsMDE.codemirror.on('change', function() {
+                updatePreview('news');
+                saveLocalDraft('news');
+            });
 
             function updatePreview(type) {
                 const mde = type === 'article' ? articleMDE : newsMDE;
                 const previewId = type === 'article' ? 'articlePreview' : 'newsPreview';
                 const preview = document.getElementById(previewId);
                 const raw = mde.value();
-                preview.innerHTML = raw.trim() ? marked.parse(raw, { sanitize: false }) :
-                    (type === 'article' ? '📄 ستظهر المعاينة هنا...' : '📰 ستظهر المعاينة هنا...');
+                preview.innerHTML = raw.trim()
+                    ? sanitizeHtml(marked.parse(raw))
+                    : (type === 'article' ? '📄 ستظهر المعاينة هنا...' : '📰 ستظهر المعاينة هنا...');
             }
 
+            function saveLocalDraft(type) {
+                if (type === 'article' && !document.getElementById('articleEditSlug').value) {
+                    localStorage.setItem('ostaz_draft_article', JSON.stringify({
+                        title: document.getElementById('articleTitle').value,
+                        description: document.getElementById('articleDescription').value,
+                        seoKeyword: document.getElementById('seoKeyword').value,
+                        tags: document.getElementById('articleTags').value,
+                        content: articleMDE.value()
+                    }));
+                } else if (type === 'news' && !document.getElementById('newsEditSlug').value) {
+                    localStorage.setItem('ostaz_draft_news', JSON.stringify({
+                        title: document.getElementById('newsTitle').value,
+                        description: document.getElementById('newsDescription').value,
+                        tags: document.getElementById('newsTags').value,
+                        content: newsMDE.value()
+                    }));
+                }
+            }
+
+            function restoreLocalDrafts() {
+                try {
+                    const art = JSON.parse(localStorage.getItem('ostaz_draft_article') || 'null');
+                    if (art && (art.title || art.content)) {
+                        document.getElementById('articleTitle').value = art.title || '';
+                        document.getElementById('articleDescription').value = art.description || '';
+                        document.getElementById('seoKeyword').value = art.seoKeyword || '';
+                        document.getElementById('articleTags').value = art.tags || '';
+                        articleMDE.value(art.content || '');
+                        updateCharCount(document.getElementById('articleDescription'), 'articleDescCounter');
+                        updateSeoSnippet();
+                    }
+                    const nws = JSON.parse(localStorage.getItem('ostaz_draft_news') || 'null');
+                    if (nws && (nws.title || nws.content)) {
+                        document.getElementById('newsTitle').value = nws.title || '';
+                        document.getElementById('newsDescription').value = nws.description || '';
+                        document.getElementById('newsTags').value = nws.tags || '';
+                        newsMDE.value(nws.content || '');
+                        updateCharCount(document.getElementById('newsDescription'), 'newsDescCounter');
+                    }
+                } catch (_) {}
+            }
+
+            ['articleTitle', 'articleDescription', 'seoKeyword', 'articleTags'].forEach(id => {
+                document.getElementById(id)?.addEventListener('input', () => saveLocalDraft('article'));
+            });
+            ['newsTitle', 'newsDescription', 'newsTags'].forEach(id => {
+                document.getElementById(id)?.addEventListener('input', () => saveLocalDraft('news'));
+            });
+
+            window.updateSeoSnippet = function() {
+                const title = document.getElementById('articleTitle').value.trim() || 'عنوان المقال القانوني';
+                const desc = document.getElementById('articleDescription').value.trim() || 'سيظهر هنا ملخص المقال كما يراه الزائر في نتائج البحث.';
+                const editSlug = document.getElementById('articleEditSlug').value;
+                const slug = editSlug || title.replace(/[^\u0600-\u06FF\s\w-]/g, '').replace(/\s+/g, '-').toLowerCase().replace(/--+/g, '-') || '...';
+                document.getElementById('seoSnippetTitle').textContent = title;
+                document.getElementById('seoSnippetDesc').textContent = desc;
+                document.getElementById('seoSnippetUrl').textContent = `https://ostazlaw.com/blog/articles/${slug}`;
+            };
+
             // ==========================================================
-            // 5. دوال التنسيق المتقدمة
+            // 4. دوال التنسيق المتقدمة
             // ==========================================================
             function getActiveEditor() {
-                const articlesTab = document.getElementById('tab-articlesEditor');
-                const newsTab = document.getElementById('tab-newsEditor');
-                if (articlesTab && articlesTab.classList.contains('active')) return articleMDE;
-                if (newsTab && newsTab.classList.contains('active')) return newsMDE;
+                const newsView = document.getElementById('view-news');
+                if (newsView && newsView.classList.contains('active')) return newsMDE;
                 return articleMDE;
             }
 
@@ -1116,30 +1487,27 @@
                     return;
                 }
 
-                let currentStyles = {};
+                const currentStyles = {};
                 const spanRegex = /^<span style="([^"]*)">(.*)<\/span>$/s;
                 const match = selected.match(spanRegex);
                 if (match) {
-                    const existingStyles = match[1];
-                    const innerText = match[2];
-                    const stylePairs = existingStyles.split(';').map(s => s.trim()).filter(s => s);
-                    stylePairs.forEach(pair => {
-                        const [key, value] = pair.split(':').map(s => s.trim());
-                        if (key && value) currentStyles[key] = value;
+                    match[1].split(';').map(s => s.trim()).filter(Boolean).forEach(pair => {
+                        const idx = pair.indexOf(':');
+                        if (idx > -1) {
+                            currentStyles[pair.slice(0, idx).trim()] = pair.slice(idx + 1).trim();
+                        }
                     });
                     currentStyles[styleType] = styleValue;
                     const newStyleStr = Object.entries(currentStyles).map(([k, v]) => `${k}: ${v}`).join('; ');
-                    const wrapped = `<span style="${newStyleStr}">${innerText}</span>`;
-                    cm.replaceSelection(wrapped);
+                    cm.replaceSelection(`<span style="${newStyleStr}">${match[2]}</span>`);
                     cm.focus();
-                    showToast(`✅ تم تطبيق التنسيق`, 'success');
+                    showToast('✅ تم تطبيق التنسيق', 'success');
                     return;
                 }
 
-                const wrapped = `<span style="${styleType}: ${styleValue};">${selected}</span>`;
-                cm.replaceSelection(wrapped);
+                cm.replaceSelection(`<span style="${styleType}: ${styleValue};">${selected}</span>`);
                 cm.focus();
-                showToast(`✅ تم تطبيق التنسيق`, 'success');
+                showToast('✅ تم تطبيق التنسيق', 'success');
             };
 
             window.removeFormat = function() {
@@ -1161,143 +1529,172 @@
             };
 
             // ==========================================================
-            // 6. دوال جلب البيانات من GitHub عبر API
+            // 5. جلب وعرض البيانات
             // ==========================================================
+            let articles = [];
+            let newsItems = [];
+
             async function loadArticles() {
                 try {
-                    const response = await fetch('/api/articles');
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
+                    const response = await authFetch('/api/articles');
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                     const data = await response.json();
-                    
-                    if (data.articles && Array.isArray(data.articles)) {
-                        articles = data.articles;
-                    } else if (Array.isArray(data)) {
-                        articles = data;
-                    } else {
-                        articles = [];
-                    }
-                    
-                    console.log(`📄 تم تحميل ${articles.length} مقالة`);
+                    articles = Array.isArray(data.articles) ? data.articles : [];
                     renderArticles();
+                    renderDashboardRecent();
                     updateStats();
                 } catch (error) {
-                    console.error('❌ خطأ في تحميل المقالات:', error);
                     showToast('⚠️ فشل تحميل المقالات: ' + error.message, 'error');
                     articles = [];
                     renderArticles();
+                    renderDashboardRecent();
                     updateStats();
                 }
             }
 
             async function loadNews() {
                 try {
-                    const response = await fetch('/api/news');
-                    if (!response.ok) {
-                        throw new Error(`HTTP error! status: ${response.status}`);
-                    }
+                    const response = await authFetch('/api/news');
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
                     const data = await response.json();
-                    
-                    if (data.news && Array.isArray(data.news)) {
-                        newsItems = data.news;
-                    } else if (Array.isArray(data)) {
-                        newsItems = data;
-                    } else {
-                        newsItems = [];
-                    }
-                    
-                    console.log(`📰 تم تحميل ${newsItems.length} خبر`);
+                    newsItems = Array.isArray(data.news) ? data.news : [];
                     renderNews();
+                    renderDashboardRecent();
                     updateStats();
                 } catch (error) {
-                    console.error('❌ خطأ في تحميل الأخبار:', error);
                     showToast('⚠️ فشل تحميل الأخبار: ' + error.message, 'error');
                     newsItems = [];
                     renderNews();
+                    renderDashboardRecent();
                     updateStats();
                 }
             }
 
-            // ==========================================================
-            // 7. عرض البيانات والإحصائيات
-            // ==========================================================
-            let articles = [];
-            let newsItems = [];
+            function renderDashboardRecent() {
+                const artBox = document.getElementById('dashRecentArticles');
+                const newsBox = document.getElementById('dashRecentNews');
+
+                if (articles.length === 0) {
+                    artBox.innerHTML = '<div style="text-align:center;padding:1.2rem;color:#616E7C;">📭 لا توجد مقالات بعد.</div>';
+                } else {
+                    artBox.innerHTML = articles.slice(0, 5).map(a => {
+                        const st = a.status || 'published';
+                        const safeSlug = encodeURIComponent(a.slug);
+                        return `
+                            <div class="mini-item">
+                                <div>
+                                    <div class="mini-title">${escapeHtml(a.title || a.slug)}</div>
+                                    <div class="mini-meta">${escapeHtml(a.date || '—')} • ${escapeHtml(STATUS_LABELS[st] || st)}</div>
+                                </div>
+                                <button type="button" class="btn-sm outline" onclick="editArticle(decodeURIComponent('${safeSlug}'))">
+                                    <i class="fas fa-edit"></i> تعديل
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                }
+
+                if (newsItems.length === 0) {
+                    newsBox.innerHTML = '<div style="text-align:center;padding:1.2rem;color:#616E7C;">📭 لا توجد أخبار بعد.</div>';
+                } else {
+                    newsBox.innerHTML = newsItems.slice(0, 5).map(n => {
+                        const st = n.status || 'published';
+                        const safeSlug = encodeURIComponent(n.slug);
+                        return `
+                            <div class="mini-item">
+                                <div>
+                                    <div class="mini-title">${escapeHtml(n.title || n.slug)}</div>
+                                    <div class="mini-meta">${escapeHtml(n.date || '—')} • ${escapeHtml(STATUS_LABELS[st] || st)}</div>
+                                </div>
+                                <button type="button" class="btn-sm outline" onclick="editNews(decodeURIComponent('${safeSlug}'))">
+                                    <i class="fas fa-edit"></i> تعديل
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            }
 
             function renderArticles() {
                 const list = document.getElementById('articlesList');
                 const search = document.getElementById('searchArticles').value.toLowerCase();
-                let filtered = articles;
-                if (search) {
-                    filtered = articles.filter(a =>
-                        (a.title || '').toLowerCase().includes(search) ||
-                        (a.slug || '').toLowerCase().includes(search)
-                    );
-                }
+                const statusFilter = document.getElementById('filterArticleStatus').value;
+                const catFilter = document.getElementById('filterArticleCategory').value;
+
+                const filtered = articles.filter(a => {
+                    const matchSearch = !search || (a.title || '').toLowerCase().includes(search) || (a.slug || '').toLowerCase().includes(search);
+                    const matchStatus = !statusFilter || (a.status || 'published') === statusFilter;
+                    const matchCat = !catFilter || (a.category || 'general') === catFilter;
+                    return matchSearch && matchStatus && matchCat;
+                });
+
                 if (filtered.length === 0) {
-                    list.innerHTML = '<div style="text-align:center;padding:2rem;color:rgba(34,34,34,0.4);">📭 لا توجد مقالات.</div>';
+                    list.innerHTML = '<div style="text-align:center;padding:2rem;color:#616E7C;">📭 لا توجد مقالات مطابقة.</div>';
                     return;
                 }
-                let html = '';
-                filtered.forEach(a => {
-                    const date = a.date || '—';
-                    html += `
-                        <div class="item-card" data-status="${a.status || 'published'}">
+
+                list.innerHTML = filtered.map(a => {
+                    const st = a.status || 'published';
+                    const cat = CATEGORY_LABELS[a.category] || a.category || 'عام';
+                    const safeSlug = encodeURIComponent(a.slug);
+                    return `
+                        <div class="item-card" data-status="${escapeHtml(st)}">
                             <div class="info">
-                                <h4>${a.title || a.slug}</h4>
+                                <h4>${escapeHtml(a.title || a.slug)}</h4>
                                 <div class="meta">
-                                    <span><i class="far fa-calendar-alt"></i> ${date}</span>
-                                    <span><i class="fas fa-tag"></i> ${a.category || 'عام'}</span>
-                                    <span><i class="fas fa-circle" style="color:${a.status === 'published' ? '#059669' : a.status === 'draft' ? '#d97706' : '#6b7280'};font-size:0.5rem;"></i> ${a.status || 'published'}</span>
+                                    <span><i class="far fa-calendar-alt"></i> ${escapeHtml(a.date || '—')}</span>
+                                    <span><i class="fas fa-tag"></i> ${escapeHtml(cat)}</span>
+                                    <span class="status-badge ${escapeHtml(st)}">${escapeHtml(STATUS_LABELS[st] || st)}</span>
                                 </div>
                             </div>
                             <div class="actions">
-                                <button class="btn-sm outline" onclick="editArticle('${a.slug}')"><i class="fas fa-edit"></i></button>
-                                <button class="btn-sm danger" onclick="deleteArticle('${a.slug}')"><i class="fas fa-trash"></i></button>
+                                <button class="btn-sm outline" title="تعديل المقال" onclick="editArticle(decodeURIComponent('${safeSlug}'))"><i class="fas fa-edit"></i> تعديل</button>
+                                <button class="btn-sm danger" title="حذف المقال" onclick="deleteArticle(decodeURIComponent('${safeSlug}'))"><i class="fas fa-trash"></i> حذف</button>
                             </div>
                         </div>
                     `;
-                });
-                list.innerHTML = html;
+                }).join('');
             }
             window.renderArticles = renderArticles;
 
             function renderNews() {
                 const list = document.getElementById('newsList');
                 const search = document.getElementById('searchNews').value.toLowerCase();
-                let filtered = newsItems;
-                if (search) {
-                    filtered = newsItems.filter(n =>
-                        (n.title || '').toLowerCase().includes(search) ||
-                        (n.slug || '').toLowerCase().includes(search)
-                    );
-                }
+                const statusFilter = document.getElementById('filterNewsStatus').value;
+                const catFilter = document.getElementById('filterNewsCategory').value;
+
+                const filtered = newsItems.filter(n => {
+                    const matchSearch = !search || (n.title || '').toLowerCase().includes(search) || (n.slug || '').toLowerCase().includes(search);
+                    const matchStatus = !statusFilter || (n.status || 'published') === statusFilter;
+                    const matchCat = !catFilter || (n.category || '') === catFilter;
+                    return matchSearch && matchStatus && matchCat;
+                });
+
                 if (filtered.length === 0) {
-                    list.innerHTML = '<div style="text-align:center;padding:2rem;color:rgba(34,34,34,0.4);">📭 لا توجد أخبار.</div>';
+                    list.innerHTML = '<div style="text-align:center;padding:2rem;color:#616E7C;">📭 لا توجد أخبار مطابقة.</div>';
                     return;
                 }
-                let html = '';
-                filtered.forEach(n => {
-                    const date = n.date || '—';
-                    html += `
-                        <div class="item-card" data-status="${n.status || 'published'}">
+
+                list.innerHTML = filtered.map(n => {
+                    const st = n.status || 'published';
+                    const safeSlug = encodeURIComponent(n.slug);
+                    return `
+                        <div class="item-card" data-status="${escapeHtml(st)}">
                             <div class="info">
-                                <h4>${n.title || n.slug}</h4>
+                                <h4>${escapeHtml(n.title || n.slug)}</h4>
                                 <div class="meta">
-                                    <span><i class="far fa-calendar-alt"></i> ${date}</span>
-                                    <span><i class="fas fa-tag"></i> ${n.category || 'عام'}</span>
-                                    <span><i class="fas fa-circle" style="color:${n.status === 'published' ? '#059669' : n.status === 'draft' ? '#d97706' : '#6b7280'};font-size:0.5rem;"></i> ${n.status || 'published'}</span>
+                                    <span><i class="far fa-calendar-alt"></i> ${escapeHtml(n.date || '—')}</span>
+                                    <span><i class="fas fa-tag"></i> ${escapeHtml(n.category || 'عام')}</span>
+                                    <span class="status-badge ${escapeHtml(st)}">${escapeHtml(STATUS_LABELS[st] || st)}</span>
                                 </div>
                             </div>
                             <div class="actions">
-                                <button class="btn-sm outline" onclick="editNews('${n.slug}')"><i class="fas fa-edit"></i></button>
-                                <button class="btn-sm danger" onclick="deleteNews('${n.slug}')"><i class="fas fa-trash"></i></button>
+                                <button class="btn-sm outline" title="تعديل الخبر" onclick="editNews(decodeURIComponent('${safeSlug}'))"><i class="fas fa-edit"></i> تعديل</button>
+                                <button class="btn-sm danger" title="حذف الخبر" onclick="deleteNews(decodeURIComponent('${safeSlug}'))"><i class="fas fa-trash"></i> حذف</button>
                             </div>
                         </div>
                     `;
-                });
-                list.innerHTML = html;
+                }).join('');
             }
             window.renderNews = renderNews;
 
@@ -1315,14 +1712,15 @@
             }
 
             // ==========================================================
-            // 8. دوال التعديل والحذف
+            // 6. التعديل والحذف
             // ==========================================================
             window.editArticle = function(slug) {
                 const a = articles.find(art => art.slug === slug);
-                if (!a) {
-                    showToast('⚠️ المقال غير موجود', 'error');
-                    return;
-                }
+                if (!a) { showToast('⚠️ المقال غير موجود', 'error'); return; }
+
+                switchView('articles');
+                switchInnerTab('articlesEditor');
+
                 document.getElementById('articleTitle').value = a.title || '';
                 document.getElementById('articleStatus').value = a.status || 'published';
                 document.getElementById('articleCategory').value = a.category || 'general';
@@ -1332,27 +1730,34 @@
                 previewImage(a.image || '', 'article');
                 document.getElementById('articleDescription').value = a.description || '';
                 updateCharCount(document.getElementById('articleDescription'), 'articleDescCounter');
+                document.getElementById('seoKeyword').value = a.seoKeyword || '';
                 document.getElementById('articleTags').value = (a.tags || []).join(', ');
                 renderTags((a.tags || []), 'articleTagsPreview', 'articleTags');
-                articleMDE.value(a.content || '');
                 document.getElementById('articleEditSlug').value = slug;
                 document.getElementById('articleEditSha').value = a.sha || '';
+                articleMDE.value(a.content || '');
                 document.getElementById('articleEditorTitle').textContent = '✏️ تعديل: ' + (a.title || slug);
                 document.getElementById('articleEditorSub').textContent = 'قم بتعديل المحتوى ثم احفظ.';
                 document.getElementById('cancelArticleEdit').classList.remove('hidden');
-                document.getElementById('articleSaveBtn').innerHTML = '<i class="fas fa-save"></i> تحديث';
+                document.getElementById('articleSaveBtn').innerHTML = '<i class="fas fa-save"></i> تحديث المقال';
                 updatePreview('article');
+                updateSeoSnippet();
                 document.getElementById('tab-articlesEditor').scrollIntoView({ behavior: 'smooth' });
-                document.querySelectorAll('#view-articles .tab-btn').forEach(el => el.classList.remove('active'));
-                document.querySelector('#view-articles .tab-btn[onclick*="articlesEditor"]')?.classList.add('active');
-                document.querySelectorAll('#view-articles .tab-content').forEach(el => el.classList.remove('active'));
-                document.getElementById('tab-articlesEditor').classList.add('active');
             };
 
             window.deleteArticle = async function(slug) {
-                if (!confirm(`⚠️ هل أنت متأكد من حذف "${slug}"؟`)) return;
+                const art = articles.find(a => a.slug === slug);
+                const label = art?.title || slug;
+                const ok = await showConfirm({
+                    title: 'حذف المقال',
+                    message: `هل أنت متأكد من حذف المقال "${label}"؟ لا يمكن التراجع عن هذا الإجراء.`,
+                    confirmText: 'نعم، احذف المقال',
+                    danger: true
+                });
+                if (!ok) return;
+
                 try {
-                    const response = await fetch('/api/articles', {
+                    const response = await authFetch('/api/articles', {
                         method: 'DELETE',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ slug })
@@ -1371,10 +1776,11 @@
 
             window.editNews = function(slug) {
                 const n = newsItems.find(item => item.slug === slug);
-                if (!n) {
-                    showToast('⚠️ الخبر غير موجود', 'error');
-                    return;
-                }
+                if (!n) { showToast('⚠️ الخبر غير موجود', 'error'); return; }
+
+                switchView('news');
+                switchInnerTab('newsEditor');
+
                 document.getElementById('newsTitle').value = n.title || '';
                 document.getElementById('newsCategory').value = n.category || 'إنجاز قضائي';
                 document.getElementById('newsIcon').value = n.icon || 'fa-newspaper';
@@ -1387,25 +1793,30 @@
                 document.getElementById('newsLink').value = n.link || '';
                 document.getElementById('newsTags').value = (n.tags || []).join(', ');
                 renderTags((n.tags || []), 'newsTagsPreview', 'newsTags');
-                newsMDE.value(n.content || '');
                 document.getElementById('newsEditSlug').value = slug;
                 document.getElementById('newsEditSha').value = n.sha || '';
+                newsMDE.value(n.content || '');
                 document.getElementById('newsEditorTitle').textContent = '✏️ تعديل: ' + (n.title || slug);
                 document.getElementById('newsEditorSub').textContent = 'قم بتعديل المحتوى ثم احفظ.';
                 document.getElementById('cancelNewsEdit').classList.remove('hidden');
-                document.getElementById('newsSaveBtn').innerHTML = '<i class="fas fa-save"></i> تحديث';
+                document.getElementById('newsSaveBtn').innerHTML = '<i class="fas fa-save"></i> تحديث الخبر';
                 updatePreview('news');
                 document.getElementById('tab-newsEditor').scrollIntoView({ behavior: 'smooth' });
-                document.querySelectorAll('#view-news .tab-btn').forEach(el => el.classList.remove('active'));
-                document.querySelector('#view-news .tab-btn[onclick*="newsEditor"]')?.classList.add('active');
-                document.querySelectorAll('#view-news .tab-content').forEach(el => el.classList.remove('active'));
-                document.getElementById('tab-newsEditor').classList.add('active');
             };
 
             window.deleteNews = async function(slug) {
-                if (!confirm(`⚠️ هل أنت متأكد من حذف الخبر "${slug}"؟`)) return;
+                const item = newsItems.find(n => n.slug === slug);
+                const label = item?.title || slug;
+                const ok = await showConfirm({
+                    title: 'حذف الخبر',
+                    message: `هل أنت متأكد من حذف الخبر "${label}"؟ لا يمكن التراجع عن هذا الإجراء.`,
+                    confirmText: 'نعم، احذف الخبر',
+                    danger: true
+                });
+                if (!ok) return;
+
                 try {
-                    const response = await fetch('/api/news', {
+                    const response = await authFetch('/api/news', {
                         method: 'DELETE',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ slug })
@@ -1423,31 +1834,23 @@
             };
 
             // ==========================================================
-            // 9. دوال حفظ المقالات والأخبار
+            // 7. الحفظ
             // ==========================================================
             document.getElementById('articleForm').addEventListener('submit', async function(e) {
                 e.preventDefault();
-                
                 const title = document.getElementById('articleTitle').value.trim();
                 const content = articleMDE.value();
                 const editSlug = document.getElementById('articleEditSlug').value;
-                
-                if (!title) {
-                    showToast('⚠️ العنوان مطلوب.', 'error');
-                    return;
-                }
-                if (!content) {
-                    showToast('⚠️ المحتوى مطلوب.', 'error');
-                    return;
-                }
 
-                let slug = editSlug || title.replace(/[^\u0600-\u06FF\s\w-]/g, '').replace(/\s+/g, '-').toLowerCase()
-                    .replace(/--+/g, '-');
+                if (!title) { showToast('⚠️ العنوان مطلوب.', 'error'); return; }
+                if (!content.trim()) { showToast('⚠️ المحتوى مطلوب.', 'error'); return; }
+
+                let slug = editSlug || title.replace(/[^\u0600-\u06FF\s\w-]/g, '').replace(/\s+/g, '-').toLowerCase().replace(/--+/g, '-');
                 if (!slug) slug = 'article-' + Date.now();
 
                 const date = document.getElementById('articleDate').value || new Date().toISOString().split('T')[0];
                 const tagsInput = document.getElementById('articleTags').value.trim();
-                const tags = tagsInput ? tagsInput.split(',').map(t => t.trim()).filter(t => t) : [];
+                const tags = tagsInput ? tagsInput.split(',').map(t => t.trim()).filter(Boolean) : [];
 
                 const payload = {
                     slug, title, content, date, tags,
@@ -1456,7 +1859,7 @@
                     status: document.getElementById('articleStatus').value,
                     category: document.getElementById('articleCategory').value,
                     author: document.getElementById('articleAuthor').value.trim() || 'الأستاذ / محمود عبد الحميد',
-                    seoKeyword: document.getElementById('seoKeyword')?.value?.trim() || '',
+                    seoKeyword: document.getElementById('seoKeyword').value.trim(),
                     oldSlug: editSlug || undefined,
                     sha: document.getElementById('articleEditSha').value || undefined
                 };
@@ -1464,23 +1867,19 @@
                 const btn = document.getElementById('articleSaveBtn');
                 const orig = btn.innerHTML;
                 btn.disabled = true;
-                btn.innerHTML = '<span class="loading-spinner"></span> جاري...';
+                btn.innerHTML = '<span class="loading-spinner"></span> جاري الحفظ...';
 
                 try {
-                    const response = await fetch('/api/articles', {
+                    const response = await authFetch('/api/articles', {
                         method: 'POST',
-                        headers: { 
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json'
-                        },
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                         body: JSON.stringify(payload)
                     });
-
                     if (!response.ok) {
                         const errorData = await response.json().catch(() => ({}));
                         throw new Error(errorData.message || `خطأ ${response.status}`);
                     }
-
+                    localStorage.removeItem('ostaz_draft_article');
                     showToast(editSlug ? '✅ تم تحديث المقال' : '✅ تم نشر المقال', 'success');
                     resetArticleForm();
                     await loadArticles();
@@ -1494,27 +1893,19 @@
 
             document.getElementById('newsForm').addEventListener('submit', async function(e) {
                 e.preventDefault();
-                
                 const title = document.getElementById('newsTitle').value.trim();
                 const content = newsMDE.value();
                 const editSlug = document.getElementById('newsEditSlug').value;
-                
-                if (!title) {
-                    showToast('⚠️ عنوان الخبر مطلوب.', 'error');
-                    return;
-                }
-                if (!content) {
-                    showToast('⚠️ محتوى الخبر مطلوب.', 'error');
-                    return;
-                }
 
-                let slug = editSlug || title.replace(/[^\u0600-\u06FF\s\w-]/g, '').replace(/\s+/g, '-').toLowerCase()
-                    .replace(/--+/g, '-');
+                if (!title) { showToast('⚠️ عنوان الخبر مطلوب.', 'error'); return; }
+                if (!content.trim()) { showToast('⚠️ محتوى الخبر مطلوب.', 'error'); return; }
+
+                let slug = editSlug || title.replace(/[^\u0600-\u06FF\s\w-]/g, '').replace(/\s+/g, '-').toLowerCase().replace(/--+/g, '-');
                 if (!slug) slug = 'news-' + Date.now();
 
                 const date = document.getElementById('newsDate').value || new Date().toISOString().split('T')[0];
                 const tagsInput = document.getElementById('newsTags').value.trim();
-                const tags = tagsInput ? tagsInput.split(',').map(t => t.trim()).filter(t => t) : [];
+                const tags = tagsInput ? tagsInput.split(',').map(t => t.trim()).filter(Boolean) : [];
 
                 const payload = {
                     slug, title, content, date, tags,
@@ -1531,23 +1922,19 @@
                 const btn = document.getElementById('newsSaveBtn');
                 const orig = btn.innerHTML;
                 btn.disabled = true;
-                btn.innerHTML = '<span class="loading-spinner"></span> جاري...';
+                btn.innerHTML = '<span class="loading-spinner"></span> جاري الحفظ...';
 
                 try {
-                    const response = await fetch('/api/news', {
+                    const response = await authFetch('/api/news', {
                         method: 'POST',
-                        headers: { 
-                            'Content-Type': 'application/json',
-                            'Accept': 'application/json'
-                        },
+                        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
                         body: JSON.stringify(payload)
                     });
-
                     if (!response.ok) {
                         const errorData = await response.json().catch(() => ({}));
                         throw new Error(errorData.message || `خطأ ${response.status}`);
                     }
-
+                    localStorage.removeItem('ostaz_draft_news');
                     showToast(editSlug ? '✅ تم تحديث الخبر' : '✅ تم نشر الخبر', 'success');
                     resetNewsForm();
                     await loadNews();
@@ -1560,9 +1947,11 @@
             });
 
             // ==========================================================
-            // 10. دوال إعادة تعيين النماذج
+            // 8. إعادة تعيين النماذج
             // ==========================================================
             function resetArticleForm() {
+                document.getElementById('articleEditSlug').value = '';
+                document.getElementById('articleEditSha').value = '';
                 document.getElementById('articleTitle').value = '';
                 document.getElementById('articleStatus').value = 'published';
                 document.getElementById('articleCategory').value = 'general';
@@ -1571,21 +1960,24 @@
                 document.getElementById('articleImage').value = '';
                 document.getElementById('articleImgPreview').style.display = 'none';
                 document.getElementById('articleDescription').value = '';
+                document.getElementById('seoKeyword').value = '';
                 updateCharCount(document.getElementById('articleDescription'), 'articleDescCounter');
                 document.getElementById('articleTags').value = '';
                 document.getElementById('articleTagsPreview').innerHTML = '';
                 articleMDE.value('');
-                document.getElementById('articleEditSlug').value = '';
-                document.getElementById('articleEditSha').value = '';
                 document.getElementById('articleEditorTitle').textContent = '✍️ مقال جديد';
                 document.getElementById('articleEditorSub').textContent = 'اكتب المقالات القانونية بتنسيق احترافي.';
                 document.getElementById('cancelArticleEdit').classList.add('hidden');
-                document.getElementById('articleSaveBtn').innerHTML = '<i class="fas fa-save"></i> حفظ';
+                document.getElementById('articleSaveBtn').innerHTML = '<i class="fas fa-save"></i> حفظ المقال';
+                localStorage.removeItem('ostaz_draft_article');
                 updatePreview('article');
+                updateSeoSnippet();
             }
             window.resetArticleForm = resetArticleForm;
 
             function resetNewsForm() {
+                document.getElementById('newsEditSlug').value = '';
+                document.getElementById('newsEditSha').value = '';
                 document.getElementById('newsTitle').value = '';
                 document.getElementById('newsCategory').value = 'إنجاز قضائي';
                 document.getElementById('newsIcon').value = 'fa-newspaper';
@@ -1594,33 +1986,32 @@
                 document.getElementById('newsImage').value = '';
                 document.getElementById('newsImgPreview').style.display = 'none';
                 document.getElementById('newsDescription').value = '';
-                updateCharCount(document.getElementById('newsDescription'), 'newsDescCounter');
                 document.getElementById('newsLink').value = '';
+                updateCharCount(document.getElementById('newsDescription'), 'newsDescCounter');
                 document.getElementById('newsTags').value = '';
                 document.getElementById('newsTagsPreview').innerHTML = '';
                 newsMDE.value('');
-                document.getElementById('newsEditSlug').value = '';
-                document.getElementById('newsEditSha').value = '';
                 document.getElementById('newsEditorTitle').textContent = '✍️ خبر جديد';
                 document.getElementById('newsEditorSub').textContent = 'أنشئ خبراً جديداً للمؤسسة.';
                 document.getElementById('cancelNewsEdit').classList.add('hidden');
-                document.getElementById('newsSaveBtn').innerHTML = '<i class="fas fa-save"></i> حفظ';
+                document.getElementById('newsSaveBtn').innerHTML = '<i class="fas fa-save"></i> حفظ الخبر';
+                localStorage.removeItem('ostaz_draft_news');
                 updatePreview('news');
             }
             window.resetNewsForm = resetNewsForm;
 
             // ==========================================================
-            // 11. دوال مساعدة (صور، وسوم، عدادات)
+            // 9. دوال مساعدة (صور، وسوم، عدادات)
             // ==========================================================
             window.previewImage = function(url, type) {
-                const boxId = type === 'article' ? 'articleImgPreview' : 'newsImgPreview';
-                const imgId = type === 'article' ? 'articleImgElement' : 'newsImgElement';
-                const box = document.getElementById(boxId);
-                const img = document.getElementById(imgId);
-                if (url && (url.match(/\.(jpeg|jpg|gif|png|webp)$/i) || url.startsWith('http'))) {
+                const box = document.getElementById(type === 'article' ? 'articleImgPreview' : 'newsImgPreview');
+                const img = document.getElementById(type === 'article' ? 'articleImgElement' : 'newsImgElement');
+                if (url && /^https?:\/\//i.test(url)) {
                     img.src = url;
                     box.style.display = 'block';
-                } else { box.style.display = 'none'; }
+                } else {
+                    box.style.display = 'none';
+                }
             };
 
             window.updateCharCount = function(el, counterId) {
@@ -1632,37 +2023,41 @@
                 const container = document.getElementById(containerId);
                 container.innerHTML = '';
                 tags.forEach(tag => {
-                    const span = document.createElement('span');
-                    span.className = 'tag-pill';
-                    span.innerHTML =
-                        `${tag} <span class="remove-tag" onclick="removeTag('${tag}','${containerId}','${inputId}')"><i class="fas fa-times"></i></span>`;
-                    container.appendChild(span);
+                    const pill = document.createElement('span');
+                    pill.className = 'tag-pill';
+                    const textNode = document.createTextNode(tag + ' ');
+                    const rm = document.createElement('span');
+                    rm.className = 'remove-tag';
+                    rm.innerHTML = '<i class="fas fa-times"></i>';
+                    rm.addEventListener('click', () => removeTag(tag, containerId, inputId));
+                    pill.appendChild(textNode);
+                    pill.appendChild(rm);
+                    container.appendChild(pill);
                 });
             }
-            window.removeTag = function(tag, containerId, inputId) {
+
+            function removeTag(tag, containerId, inputId) {
                 const input = document.getElementById(inputId);
                 const current = input.value.split(',').map(t => t.trim()).filter(t => t && t !== tag);
                 input.value = current.join(', ');
                 renderTags(current, containerId, inputId);
-            };
+            }
 
             document.getElementById('articleTags').addEventListener('input', function() {
                 const val = this.value.trim();
-                const tags = val ? val.split(',').map(t => t.trim()).filter(t => t) : [];
+                const tags = val ? val.split(',').map(t => t.trim()).filter(Boolean) : [];
                 renderTags(tags, 'articleTagsPreview', 'articleTags');
             });
             document.getElementById('newsTags').addEventListener('input', function() {
                 const val = this.value.trim();
-                const tags = val ? val.split(',').map(t => t.trim()).filter(t => t) : [];
+                const tags = val ? val.split(',').map(t => t.trim()).filter(Boolean) : [];
                 renderTags(tags, 'newsTagsPreview', 'newsTags');
             });
 
             window.suggestTags = function(type) {
-                const titleField = type === 'article' ? document.getElementById('articleTitle') : document.getElementById(
-                    'newsTitle');
+                const titleField = document.getElementById(type === 'article' ? 'articleTitle' : 'newsTitle');
                 const contentField = type === 'article' ? articleMDE : newsMDE;
-                const tagsField = type === 'article' ? document.getElementById('articleTags') : document.getElementById(
-                    'newsTags');
+                const tagsField = document.getElementById(type === 'article' ? 'articleTags' : 'newsTags');
                 const previewId = type === 'article' ? 'articleTagsPreview' : 'newsTagsPreview';
                 const combined = (titleField.value || '') + ' ' + (contentField.value() || '');
                 if (combined.length < 20) { showToast('اكتب محتوى أطول للحصول على اقتراحات.', 'info'); return; }
@@ -1670,14 +2065,11 @@
                 const freq = {};
                 const stopWords = ['من', 'إلى', 'على', 'عن', 'في', 'هذا', 'هذه', 'ذلك', 'كما', 'حيث', 'بين', 'بعد', 'قبل',
                     'تحت', 'فوق', 'الذي', 'التي', 'الذين', 'عند', 'لقد', 'قد', 'إذا', 'إن', 'ما', 'و', 'ف', 'ب', 'ك', 'ل',
-                    'هو', 'هي', 'هم'
-                ];
-                words.forEach(w => { w = w.trim(); if (w.length > 2 && !stopWords.includes(w)) freq[w] = (freq[w] || 0) +
-                        1; });
-                const sorted = Object.entries(freq).sort((a, b) => b[1] - a[1]);
-                const topTags = sorted.slice(0, 5).map(item => item[0]);
+                    'هو', 'هي', 'هم'];
+                words.forEach(w => { w = w.trim(); if (w.length > 2 && !stopWords.includes(w)) freq[w] = (freq[w] || 0) + 1; });
+                const topTags = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 5).map(item => item[0]);
                 if (topTags.length === 0) { showToast('لم نتمكن من استخراج وسوم.', 'info'); return; }
-                const existing = tagsField.value.split(',').map(t => t.trim()).filter(t => t);
+                const existing = tagsField.value.split(',').map(t => t.trim()).filter(Boolean);
                 const allTags = [...new Set([...existing, ...topTags])];
                 tagsField.value = allTags.join(', ');
                 renderTags(allTags, previewId, tagsField.id);
@@ -1685,44 +2077,31 @@
             };
 
             // ==========================================================
-            // 12. الأمان (كلمة المرور)
+            // 10. الأمان (كلمة المرور)
             // ==========================================================
             document.getElementById('passwordForm').addEventListener('submit', async function(e) {
                 e.preventDefault();
-                
                 const currentPassword = document.getElementById('currentPassword').value.trim();
                 const newPassword = document.getElementById('newPassword').value.trim();
                 const confirmPassword = document.getElementById('confirmPassword').value.trim();
-                
-                if (!currentPassword || !newPassword || !confirmPassword) {
-                    showToast('⚠️ جميع الحقول مطلوبة.', 'error');
-                    return;
-                }
-                if (newPassword !== confirmPassword) {
-                    showToast('❌ كلمتا المرور غير متطابقتين.', 'error');
-                    return;
-                }
-                if (newPassword.length < 8) {
-                    showToast('❌ كلمة المرور يجب أن تكون 8 أحرف على الأقل.', 'error');
-                    return;
-                }
+
+                if (!currentPassword || !newPassword || !confirmPassword) { showToast('⚠️ جميع الحقول مطلوبة.', 'error'); return; }
+                if (newPassword !== confirmPassword) { showToast('❌ كلمتا المرور غير متطابقتين.', 'error'); return; }
+                if (newPassword.length < 8) { showToast('❌ كلمة المرور يجب أن تكون 8 أحرف على الأقل.', 'error'); return; }
 
                 const btn = this.querySelector('button[type="submit"]');
                 const orig = btn.innerHTML;
                 btn.disabled = true;
-                btn.innerHTML = '<span class="loading-spinner"></span> جاري...';
+                btn.innerHTML = '<span class="loading-spinner"></span> جاري التحديث...';
 
                 try {
-                    const response = await fetch('/api/update-password', {
+                    const response = await authFetch('/api/update-password', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ currentPassword, newPassword })
                     });
-
-                    const data = await response.json();
-                    if (!response.ok) {
-                        throw new Error(data.message || 'خطأ في تغيير كلمة المرور');
-                    }
+                    const data = await response.json().catch(() => ({}));
+                    if (!response.ok) throw new Error(data.message || 'خطأ في تغيير كلمة المرور');
 
                     showToast('✅ ' + data.message, 'success');
                     document.getElementById('currentPassword').value = '';
@@ -1737,34 +2116,33 @@
             });
 
             // ==========================================================
-            // 13. تحديث الكل والخروج
+            // 11. التحديث والخروج والتهيئة
             // ==========================================================
-            window.refreshAll = function() { 
+            window.refreshAll = function() {
                 showToast('🔄 جاري التحديث...', 'info');
                 loadArticles();
                 loadNews();
             };
 
-            window.logout = function() {
-                if (confirm('هل تريد تسجيل الخروج؟')) {
+            window.logout = async function() {
+                const ok = await showConfirm({
+                    title: 'تسجيل الخروج',
+                    message: 'هل تريد تسجيل الخروج من لوحة التحكم؟',
+                    confirmText: 'خروج',
+                    danger: true
+                });
+                if (ok) {
                     sessionStorage.clear();
                     showToast('👋 تم تسجيل الخروج.', 'info');
-                    setTimeout(() => { 
-                        window.location.href = '/admin/login.html';
-                    }, 500);
+                    setTimeout(() => { window.location.href = '/admin/login.html'; }, 400);
                 }
             };
 
-            // ==========================================================
-            // 14. التهيئة
-            // ==========================================================
             loadArticles();
             loadNews();
-            resetArticleForm();
-            resetNewsForm();
-            setInterval(() => { loadArticles(); loadNews(); }, 60000);
-            console.log('✅ لوحة التحكم جاهزة مع تنسيقات متقدمة.');
-
+            restoreLocalDrafts();
+            updateSeoSnippet();
+            setInterval(checkAuth, 30000);
         })();
     </script>
 </body>

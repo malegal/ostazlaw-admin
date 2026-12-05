@@ -1,6 +1,7 @@
 {
   "name": "ostazlaw-admin",
   "version": "1.0.0",
+  "type": "module",
   "description": "لوحة تحكم إدارة المكتبة القانونية",
   "scripts": {
     "dev": "vercel dev",

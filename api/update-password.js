@@ -1,21 +1,25 @@
 // api/update-password.js
+import { getAdminPassword, verifyAuth, verifyPassword } from './_auth.js';
+
 export default async function handler(req, res) {
     if (req.method !== 'POST') {
         return res.status(405).json({ message: 'Method not allowed' });
     }
 
-    const { currentPassword, newPassword } = req.body;
+    if (!verifyAuth(req, res)) return;
+
+    const { currentPassword, newPassword } = req.body || {};
 
     if (!currentPassword || !newPassword) {
         return res.status(400).json({ message: 'كلمة المرور الحالية والجديدة مطلوبة.' });
     }
 
-    if (newPassword.length < 8) {
+    if (typeof newPassword !== 'string' || newPassword.length < 8) {
         return res.status(400).json({ message: 'كلمة المرور الجديدة يجب أن تكون 8 أحرف على الأقل.' });
     }
 
-    const CORRECT_PASSWORD = process.env.ADMIN_PASSWORD || 'Admin@2025#OSTAZ';
-    if (currentPassword !== CORRECT_PASSWORD) {
+    const correctPassword = getAdminPassword();
+    if (!verifyPassword(currentPassword, correctPassword)) {
         return res.status(401).json({ message: 'كلمة المرور الحالية غير صحيحة.' });
     }
 
@@ -25,7 +29,6 @@ export default async function handler(req, res) {
         const VERCEL_TEAM_ID = process.env.VERCEL_TEAM_ID || '';
 
         if (!VERCEL_TOKEN || !VERCEL_PROJECT_ID) {
-            console.warn('⚠️ Vercel API credentials not found. Using fallback method.');
             return res.status(500).json({
                 message: 'لم يتم إعداد متغيرات Vercel API. يرجى إضافة VERCEL_API_TOKEN و VERCEL_PROJECT_ID.'
             });
@@ -34,7 +37,6 @@ export default async function handler(req, res) {
         const url = `https://api.vercel.com/v9/projects/${VERCEL_PROJECT_ID}/env`;
         const queryParams = VERCEL_TEAM_ID ? `?teamId=${VERCEL_TEAM_ID}` : '';
 
-        // جلب جميع متغيرات البيئة
         const listRes = await fetch(`${url}${queryParams}`, {
             headers: {
                 'Authorization': `Bearer ${VERCEL_TOKEN}`,
@@ -43,54 +45,40 @@ export default async function handler(req, res) {
         });
 
         if (!listRes.ok) {
-            const errData = await listRes.json();
+            const errData = await listRes.json().catch(() => ({}));
             throw new Error(`فشل جلب متغيرات البيئة: ${errData.error?.message || listRes.status}`);
         }
 
         const envData = await listRes.json();
         const envVar = envData.envs?.find(e => e.key === 'ADMIN_PASSWORD');
 
-        // تحديث أو إنشاء المتغير
-        let updateRes;
-        if (envVar) {
-            updateRes = await fetch(`${url}/${envVar.id}${queryParams}`, {
-                method: 'PATCH',
+        const envBody = JSON.stringify({
+            key: 'ADMIN_PASSWORD',
+            value: newPassword,
+            target: ['production', 'preview', 'development'],
+            type: 'encrypted'
+        });
+
+        const updateRes = await fetch(
+            envVar ? `${url}/${envVar.id}${queryParams}` : `${url}${queryParams}`,
+            {
+                method: envVar ? 'PATCH' : 'POST',
                 headers: {
                     'Authorization': `Bearer ${VERCEL_TOKEN}`,
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({
-                    key: 'ADMIN_PASSWORD',
-                    value: newPassword,
-                    target: ['production', 'preview', 'development'],
-                    type: 'plain'
-                })
-            });
-        } else {
-            updateRes = await fetch(`${url}${queryParams}`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${VERCEL_TOKEN}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    key: 'ADMIN_PASSWORD',
-                    value: newPassword,
-                    target: ['production', 'preview', 'development'],
-                    type: 'plain'
-                })
-            });
-        }
+                body: envBody
+            }
+        );
 
         if (!updateRes.ok) {
-            const errData = await updateRes.json();
+            const errData = await updateRes.json().catch(() => ({}));
             throw new Error(`فشل تحديث كلمة المرور: ${errData.error?.message || updateRes.status}`);
         }
 
-        // إعادة النشر التلقائي
+        let redeployed = false;
         try {
-            const deployUrl = `https://api.vercel.com/v13/deployments`;
-            const deployRes = await fetch(`${deployUrl}${queryParams}`, {
+            const deployRes = await fetch(`https://api.vercel.com/v13/deployments${queryParams}`, {
                 method: 'POST',
                 headers: {
                     'Authorization': `Bearer ${VERCEL_TOKEN}`,
@@ -101,16 +89,16 @@ export default async function handler(req, res) {
                     target: 'production'
                 })
             });
-            if (deployRes.ok) {
-                console.log('🔄 تم إعادة نشر المشروع تلقائياً.');
-            }
+            redeployed = deployRes.ok;
         } catch (deployErr) {
             console.warn('⚠️ فشل إعادة النشر التلقائي:', deployErr.message);
         }
 
         return res.status(200).json({
             success: true,
-            message: 'تم تغيير كلمة المرور بنجاح وإعادة نشر المشروع.'
+            message: redeployed
+                ? 'تم تحديث كلمة المرور بنجاح وجارٍ إعادة النشر على Vercel (قد يستغرق التفعيل دقيقة).'
+                : 'تم تحديث كلمة المرور في إعدادات Vercel؛ يرجى إعادة النشر لتفعيلها.'
         });
 
     } catch (error) {

@@ -1,11 +1,53 @@
 // api/articles.js
+import { isValidSlug, verifyAuth } from './_auth.js';
+
 const GITHUB_OWNER = process.env.GITHUB_OWNER || 'malegal';
 const GITHUB_REPO = process.env.GITHUB_REPO || 'ostazlaw';
 const GITHUB_BRANCH = process.env.GITHUB_BRANCH || 'main';
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN;
 const ARTICLES_PATH = 'blog/articles';
 
+function escapeYamlString(val) {
+    return String(val ?? '')
+        .replace(/\r?\n/g, ' ')
+        .replace(/\\/g, '\\\\')
+        .replace(/"/g, '\\"')
+        .trim();
+}
+
+function unquoteYaml(val) {
+    const trimmed = String(val ?? '').trim();
+    if (
+        (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+        (trimmed.startsWith("'") && trimmed.endsWith("'"))
+    ) {
+        return trimmed
+            .slice(1, -1)
+            .replace(/\\"/g, '"')
+            .replace(/\\\\/g, '\\')
+            .trim();
+    }
+    return trimmed;
+}
+
+function parseTagsField(raw) {
+    let cleaned = String(raw ?? '').trim();
+    if (cleaned.startsWith('[') && cleaned.endsWith(']')) {
+        cleaned = cleaned.slice(1, -1);
+    }
+    return cleaned
+        .split(',')
+        .map(t => unquoteYaml(t))
+        .filter(Boolean);
+}
+
 export default async function handler(req, res) {
+    if (!verifyAuth(req, res)) return;
+
+    if (!GITHUB_TOKEN) {
+        return res.status(500).json({ message: 'لم يتم إعداد متغير البيئة GITHUB_TOKEN على الخادم.' });
+    }
+
     const { method } = req;
 
     try {
@@ -47,13 +89,21 @@ async function getArticles(req, res) {
         }
 
         const data = await response.json();
-        const articles = [];
+        const mdFiles = Array.isArray(data)
+            ? data.filter(file => file.type === 'file' && file.name.endsWith('.md'))
+            : [];
 
-        for (const file of data) {
-            if (file.type === 'file' && file.name.endsWith('.md')) {
+        const results = await Promise.all(
+            mdFiles.map(async (file) => {
                 try {
-                    const slug = file.name.replace('.md', '');
-                    const contentRes = await fetch(file.download_url);
+                    const slug = file.name.replace(/\.md$/, '');
+                    const contentRes = await fetch(file.download_url, {
+                        headers: {
+                            'Authorization': `Bearer ${GITHUB_TOKEN}`,
+                            'User-Agent': 'Vercel-Admin'
+                        }
+                    });
+                    if (!contentRes.ok) return null;
                     const content = await contentRes.text();
 
                     let title = slug.replace(/-/g, ' ');
@@ -67,44 +117,41 @@ async function getArticles(req, res) {
                     let category = 'general';
                     let body = content;
 
-                    const yamlMatch = content.match(/^---\s*([\s\S]*?)\s*---/);
+                    const yamlMatch = content.match(/^---\s*\r?\n([\s\S]*?)\r?\n---/);
                     if (yamlMatch) {
                         const frontMatter = yamlMatch[1];
-                        
-                        const titleMatch = frontMatter.match(/title:\s*(.*)/i);
-                        if (titleMatch) title = titleMatch[1].replace(/['"]/g, '').trim();
 
-                        const dateMatch = frontMatter.match(/date:\s*(.*)/i);
-                        if (dateMatch) date = dateMatch[1].replace(/['"]/g, '').trim();
+                        const titleMatch = frontMatter.match(/^title:\s*(.*)$/im);
+                        if (titleMatch) title = unquoteYaml(titleMatch[1]);
 
-                        const statusMatch = frontMatter.match(/status:\s*(.*)/i);
-                        if (statusMatch) status = statusMatch[1].replace(/['"]/g, '').trim();
+                        const dateMatch = frontMatter.match(/^date:\s*(.*)$/im);
+                        if (dateMatch) date = unquoteYaml(dateMatch[1]);
 
-                        const categoryMatch = frontMatter.match(/category:\s*(.*)/i);
-                        if (categoryMatch) category = categoryMatch[1].replace(/['"]/g, '').trim();
+                        const statusMatch = frontMatter.match(/^status:\s*(.*)$/im);
+                        if (statusMatch) status = unquoteYaml(statusMatch[1]);
 
-                        const authorMatch = frontMatter.match(/author:\s*(.*)/i);
-                        if (authorMatch) author = authorMatch[1].replace(/['"]/g, '').trim();
+                        const categoryMatch = frontMatter.match(/^category:\s*(.*)$/im);
+                        if (categoryMatch) category = unquoteYaml(categoryMatch[1]);
 
-                        const imageMatch = frontMatter.match(/image:\s*(.*)/i);
-                        if (imageMatch) image = imageMatch[1].replace(/['"]/g, '').trim();
+                        const authorMatch = frontMatter.match(/^author:\s*(.*)$/im);
+                        if (authorMatch) author = unquoteYaml(authorMatch[1]);
 
-                        const descMatch = frontMatter.match(/description:\s*(.*)/i);
-                        if (descMatch) description = descMatch[1].replace(/['"]/g, '').trim();
+                        const imageMatch = frontMatter.match(/^image:\s*(.*)$/im);
+                        if (imageMatch) image = unquoteYaml(imageMatch[1]);
 
-                        const seoMatch = frontMatter.match(/seoKeyword:\s*(.*)/i);
-                        if (seoMatch) seoKeyword = seoMatch[1].replace(/['"]/g, '').trim();
+                        const descMatch = frontMatter.match(/^description:\s*(.*)$/im);
+                        if (descMatch) description = unquoteYaml(descMatch[1]);
 
-                        const tagsMatch = frontMatter.match(/tags:\s*(.*)/i);
-                        if (tagsMatch) {
-                            const rawTags = tagsMatch[1].replace(/['"]/g, '').trim();
-                            tags = rawTags.split(',').map(t => t.trim()).filter(t => t);
-                        }
+                        const seoMatch = frontMatter.match(/^seoKeyword:\s*(.*)$/im);
+                        if (seoMatch) seoKeyword = unquoteYaml(seoMatch[1]);
 
-                        body = content.replace(/^---\s*[\s\S]*?\s*---/, '').trim();
+                        const tagsMatch = frontMatter.match(/^tags:\s*(.*)$/im);
+                        if (tagsMatch) tags = parseTagsField(tagsMatch[1]);
+
+                        body = content.replace(/^---\s*\r?\n[\s\S]*?\r?\n---/, '').trim();
                     }
 
-                    articles.push({
+                    return {
                         slug,
                         title,
                         date,
@@ -118,13 +165,15 @@ async function getArticles(req, res) {
                         content: body,
                         sha: file.sha,
                         updated_at: file.sha
-                    });
+                    };
                 } catch (fileError) {
                     console.error('❌ خطأ في قراءة الملف:', file.name, fileError);
+                    return null;
                 }
-            }
-        }
+            })
+        );
 
+        const articles = results.filter(Boolean);
         articles.sort((a, b) => {
             if (a.date && b.date) {
                 return new Date(b.date) - new Date(a.date);
@@ -132,36 +181,37 @@ async function getArticles(req, res) {
             return 0;
         });
 
-        console.log(`✅ تم جلب ${articles.length} مقالة من GitHub`);
         res.status(200).json({ articles });
-        
     } catch (error) {
         console.error('❌ خطأ في getArticles:', error);
-        res.status(500).json({ 
+        res.status(500).json({
             message: error.message || 'Internal server error',
-            articles: [] 
+            articles: []
         });
     }
 }
 
 async function saveArticle(req, res) {
-    const { 
-        slug, 
-        title, 
-        date, 
-        image, 
+    const {
+        slug,
+        title,
+        date,
+        image,
         description,
-        content, 
-        oldSlug, 
+        content,
+        oldSlug,
         author,
         seoKeyword,
         tags,
         status,
         category
-    } = req.body;
+    } = req.body || {};
 
-    if (!slug || !content) {
-        return res.status(400).json({ message: 'Slug and content are required' });
+    if (!isValidSlug(slug) || !content || typeof content !== 'string') {
+        return res.status(400).json({ message: 'المعرف (slug) والمحتوى مطلوبان وبصيغة صحيحة.' });
+    }
+    if (oldSlug && !isValidSlug(oldSlug)) {
+        return res.status(400).json({ message: 'المعرف القديم غير صالح.' });
     }
 
     const finalDate = date || new Date().toISOString().split('T')[0];
@@ -169,33 +219,33 @@ async function saveArticle(req, res) {
     const finalTitle = title || slug.replace(/-/g, ' ');
     const finalDescription = description || '';
     const finalSeoKeyword = seoKeyword || '';
-    const finalTags = tags && Array.isArray(tags) ? tags : [];
+    const finalTags = Array.isArray(tags) ? tags.map(t => String(t).trim()).filter(Boolean) : [];
     const finalStatus = status || 'published';
     const finalCategory = category || 'general';
 
     let frontMatter = '---\n';
-    frontMatter += `title: "${finalTitle}"\n`;
-    frontMatter += `date: ${finalDate}\n`;
-    frontMatter += `author: "${finalAuthor}"\n`;
-    frontMatter += `status: ${finalStatus}\n`;
-    frontMatter += `category: ${finalCategory}\n`;
-    if (finalDescription) frontMatter += `description: "${finalDescription}"\n`;
-    if (image) frontMatter += `image: "${image}"\n`;
-    if (finalSeoKeyword) frontMatter += `seoKeyword: "${finalSeoKeyword}"\n`;
+    frontMatter += `title: "${escapeYamlString(finalTitle)}"\n`;
+    frontMatter += `date: "${escapeYamlString(finalDate)}"\n`;
+    frontMatter += `author: "${escapeYamlString(finalAuthor)}"\n`;
+    frontMatter += `status: "${escapeYamlString(finalStatus)}"\n`;
+    frontMatter += `category: "${escapeYamlString(finalCategory)}"\n`;
+    if (finalDescription) frontMatter += `description: "${escapeYamlString(finalDescription)}"\n`;
+    if (image) frontMatter += `image: "${escapeYamlString(image)}"\n`;
+    if (finalSeoKeyword) frontMatter += `seoKeyword: "${escapeYamlString(finalSeoKeyword)}"\n`;
     if (finalTags.length > 0) {
-        frontMatter += `tags: ${finalTags.join(', ')}\n`;
+        frontMatter += `tags: [${finalTags.map(t => `"${escapeYamlString(t)}"`).join(', ')}]\n`;
     }
     frontMatter += '---\n\n';
 
     const cleanContent = content.trim();
     const fileContent = frontMatter + cleanContent;
 
-    const filename = `${slug}.md`;
+    const filename = `${slug.trim()}.md`;
     const path = `${ARTICLES_PATH}/${filename}`;
 
     let sha = null;
     if (oldSlug && oldSlug !== slug) {
-        const oldPath = `${ARTICLES_PATH}/${oldSlug}.md`;
+        const oldPath = `${ARTICLES_PATH}/${oldSlug.trim()}.md`;
         try {
             const oldFile = await getFileSha(oldPath);
             if (oldFile) {
@@ -229,20 +279,20 @@ async function saveArticle(req, res) {
     });
 
     if (!response.ok) {
-        const errData = await response.json();
+        const errData = await response.json().catch(() => ({}));
         throw new Error(`GitHub API error: ${response.status} - ${errData.message || 'Unknown'}`);
     }
 
-    res.status(200).json({ success: true, slug });
+    res.status(200).json({ success: true, slug: slug.trim() });
 }
 
 async function deleteArticle(req, res) {
-    const { slug } = req.body;
-    if (!slug) {
-        return res.status(400).json({ message: 'Slug is required' });
+    const { slug } = req.body || {};
+    if (!isValidSlug(slug)) {
+        return res.status(400).json({ message: 'Slug is required and must be valid' });
     }
 
-    const path = `${ARTICLES_PATH}/${slug}.md`;
+    const path = `${ARTICLES_PATH}/${slug.trim()}.md`;
     const file = await getFileSha(path);
     if (!file) {
         return res.status(404).json({ message: 'Article not found' });
@@ -267,7 +317,7 @@ async function deleteArticle(req, res) {
     });
 
     if (!response.ok) {
-        const errData = await response.json();
+        const errData = await response.json().catch(() => ({}));
         throw new Error(`GitHub API error: ${response.status} - ${errData.message || 'Unknown'}`);
     }
 

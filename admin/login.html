@@ -7,9 +7,6 @@
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700;900&family=Tajawal:wght@300;400;500;700;800;900&family=Playfair+Display:wght@400;700;900&family=Montserrat:wght@300;400;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <style>
-        /* ==========================================================
-           الهوية البصرية الموحدة مع الموقع الرئيسي
-           ========================================================== */
         :root {
             --very-dark-navy: #0B111B;
             --deep-navy: #102A43;
@@ -18,6 +15,7 @@
             --light-gray: #F5F5F5;
             --charcoal: #222222;
             --matte-gold: #B08D57;
+            --matte-gold-dark: #9a7848;
             --font-ar: 'Tajawal', sans-serif;
             --font-serif: 'Amiri', serif;
             --font-playfair: 'Playfair Display', Georgia, serif;
@@ -25,11 +23,7 @@
             --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
             font-family: var(--font-ar);
@@ -44,7 +38,6 @@
             overflow: hidden;
         }
 
-        /* ===== خلفية بتوهج ذهبي ===== */
         body::before {
             content: '';
             position: absolute;
@@ -62,7 +55,7 @@
             width: 60vw;
             height: 60vw;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(176, 141, 87, 0.04) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(176, 141, 87, 0.05) 0%, transparent 70%);
             top: -20%;
             right: -20%;
             pointer-events: none;
@@ -73,7 +66,7 @@
             width: 40vw;
             height: 40vw;
             border-radius: 50%;
-            background: radial-gradient(circle, rgba(176, 141, 87, 0.02) 0%, transparent 70%);
+            background: radial-gradient(circle, rgba(176, 141, 87, 0.03) 0%, transparent 70%);
             bottom: -20%;
             left: -10%;
             pointer-events: none;
@@ -81,26 +74,20 @@
         }
 
         @keyframes orbFloat {
-            0% {
-                transform: translate(0, 0) scale(1);
-            }
-            100% {
-                transform: translate(40px, -30px) scale(1.05);
-            }
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(40px, -30px) scale(1.05); }
         }
 
-        /* ===== بطاقة تسجيل الدخول ===== */
         .login-container {
             position: relative;
             z-index: 1;
             background: var(--pure-white);
             padding: 2.8rem 2.2rem 2.2rem;
             border-radius: 16px;
-            border: 1px solid rgba(176, 141, 87, 0.08);
-            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(176, 141, 87, 0.03);
+            border: 1px solid rgba(176, 141, 87, 0.12);
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3), 0 0 30px rgba(176, 141, 87, 0.04);
             max-width: 420px;
             width: 100%;
-            position: relative;
             overflow: hidden;
             transition: all 0.4s var(--ease-out);
         }
@@ -114,16 +101,13 @@
             background: linear-gradient(90deg, #D4AF37, #B08D57, #8A703E);
             transition: width 0.6s var(--ease-out);
         }
-        .login-container:hover::after {
-            width: 100%;
-        }
+        .login-container:hover::after { width: 100%; }
         .login-container:hover {
             border-color: var(--matte-gold);
-            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35), 0 0 40px rgba(176, 141, 87, 0.05);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.35), 0 0 40px rgba(176, 141, 87, 0.06);
             transform: translateY(-2px);
         }
 
-        /* ===== الشعار ===== */
         .brand-header {
             display: flex;
             flex-direction: column;
@@ -148,18 +132,18 @@
         }
         .brand-wordmark .brand-sub {
             font-family: var(--font-montserrat);
-            font-weight: 300;
-            font-size: 0.6rem;
+            font-weight: 400;
+            font-size: 0.65rem;
             letter-spacing: 8px;
-            color: #C0C0C0;
-            margin-top: -3px;
+            color: #6b7280;
+            margin-top: 2px;
         }
 
         .login-container .icon-header {
             text-align: center;
             font-size: 1.8rem;
             color: var(--matte-gold);
-            opacity: 0.3;
+            opacity: 0.75;
             margin-bottom: 0.3rem;
         }
 
@@ -167,154 +151,139 @@
             font-family: var(--font-serif);
             font-size: 1.6rem;
             font-weight: 900;
-            color: var(--charcoal);
+            color: var(--deep-navy);
             text-align: center;
-            margin-bottom: 0.1rem;
+            margin-bottom: 0.2rem;
         }
         .login-container .sub {
             text-align: center;
-            color: rgba(34, 34, 34, 0.45);
-            font-weight: 300;
-            font-size: 0.85rem;
+            color: #52606D;
+            font-weight: 400;
+            font-size: 0.9rem;
             margin-bottom: 1.8rem;
         }
 
-        /* ===== الحقول ===== */
-        .form-group {
-            margin-bottom: 1.2rem;
-        }
+        .form-group { margin-bottom: 1.2rem; }
         .form-group label {
             display: block;
-            font-size: 0.7rem;
+            font-size: 0.8rem;
             font-weight: 700;
-            color: rgba(34, 34, 34, 0.4);
-            margin-bottom: 0.2rem;
-            letter-spacing: 0.04em;
+            color: var(--deep-navy);
+            margin-bottom: 0.4rem;
         }
+        .password-wrapper { position: relative; }
         .form-group input {
             width: 100%;
-            padding: 0.7rem 0.9rem;
-            border: 1px solid rgba(0, 0, 0, 0.06);
+            padding: 0.75rem 0.95rem 0.75rem 2.8rem;
+            border: 1px solid rgba(16, 42, 67, 0.14);
             border-radius: 10px;
             font-size: 0.95rem;
             font-family: var(--font-ar);
             background: var(--warm-off-white);
             color: var(--charcoal);
-            transition: border-color 0.3s, box-shadow 0.3s;
+            transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
             outline: none;
         }
         .form-group input:focus {
             border-color: var(--matte-gold);
-            box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.05);
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(176, 141, 87, 0.12);
         }
+        .toggle-password {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #616E7C;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0.35rem;
+            transition: color 0.2s;
+        }
+        .toggle-password:hover { color: var(--deep-navy); }
 
-        /* ===== زر الدخول ===== */
         .btn-gold {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
             background: var(--matte-gold);
-            color: #000;
+            color: #ffffff;
             font-weight: 700;
             padding: 14px 36px;
             border-radius: 10px;
             border: none;
-            transition: all 0.4s var(--ease-out);
+            transition: all 0.35s var(--ease-out);
             width: 100%;
             font-size: 1rem;
+            font-family: var(--font-ar);
             cursor: pointer;
             position: relative;
             overflow: hidden;
         }
-        .btn-gold::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            right: 0;
-            width: 0;
-            height: 2px;
-            background: var(--matte-gold);
-            transition: width 0.6s var(--ease-out);
-        }
-        .btn-gold:hover::after {
-            width: 100%;
-        }
         .btn-gold:hover {
-            background: #c4a06a;
+            background: var(--matte-gold-dark);
             transform: translateY(-2px);
-            box-shadow: 0 8px 30px rgba(176, 141, 87, 0.25);
+            box-shadow: 0 8px 25px rgba(176, 141, 87, 0.3);
         }
         .btn-gold:disabled {
-            opacity: 0.5;
+            opacity: 0.6;
             cursor: not-allowed;
             transform: none !important;
             box-shadow: none !important;
         }
 
-        /* ===== رسائل الخطأ ===== */
         .error-msg {
-            color: #dc2626;
-            font-size: 0.8rem;
+            color: #b91c1c;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            padding: 0.6rem 0.8rem;
+            font-size: 0.82rem;
             text-align: center;
-            margin-top: 0.8rem;
+            margin-top: 0.9rem;
             display: none;
         }
-        .error-msg.show {
-            display: block;
-        }
+        .error-msg.show { display: block; }
 
-        /* ===== تذييل ===== */
         .footer-text {
             text-align: center;
-            font-size: 0.6rem;
-            color: rgba(34, 34, 34, 0.25);
-            margin-top: 1.8rem;
-            letter-spacing: 0.04em;
+            font-size: 0.75rem;
+            color: #616E7C;
+            margin-top: 1.6rem;
+            letter-spacing: 0.02em;
         }
         .footer-text .gold-dot {
             color: var(--matte-gold);
-            opacity: 0.3;
         }
 
-        /* ===== سبينر ===== */
         .spinner-border-sm {
             display: inline-block;
             width: 18px;
             height: 18px;
-            border: 3px solid rgba(0, 0, 0, 0.1);
+            border: 3px solid rgba(255, 255, 255, 0.3);
             border-radius: 50%;
-            border-top-color: #000;
+            border-top-color: #ffffff;
             animation: spin 0.8s linear infinite;
             vertical-align: middle;
-            margin-left: 0.5rem;
         }
-        @keyframes spin {
-            to {
-                transform: rotate(360deg);
-            }
-        }
+        @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* ===== استجابة ===== */
         @media (max-width: 480px) {
-            .login-container {
-                padding: 2rem 1.2rem;
-            }
-            .brand-wordmark .brand-main {
-                font-size: 1.4rem;
-            }
-            .login-container h1 {
-                font-size: 1.3rem;
-            }
+            .login-container { padding: 2rem 1.2rem; }
+            .brand-wordmark .brand-main { font-size: 1.4rem; }
+            .login-container h1 { font-size: 1.3rem; }
         }
     </style>
 </head>
 <body>
 
-    <!-- ===== خلفية بتوهج ذهبي ===== -->
     <div class="glow"></div>
     <div class="glow-2"></div>
 
-    <!-- ===== بطاقة تسجيل الدخول ===== -->
     <div class="login-container">
-        <!-- الشعار -->
         <div class="brand-header">
             <div class="brand-wordmark">
                 <span class="brand-main">OSTAZ</span>
@@ -329,10 +298,17 @@
         <form id="loginForm">
             <div class="form-group">
                 <label for="password">كلمة المرور</label>
-                <input type="password" id="password" placeholder="••••••••" required autofocus />
+                <div class="password-wrapper">
+                    <input type="password" id="password" placeholder="أدخل كلمة المرور" required autofocus />
+                    <button type="button" class="toggle-password" id="togglePwdBtn" aria-label="إظهار أو إخفاء كلمة المرور">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
             </div>
-            <button type="submit" class="btn-gold" id="loginBtn">دخول <i class="fas fa-arrow-left" style="margin-right:6px;"></i></button>
-            <div class="error-msg" id="errorMsg">كلمة المرور غير صحيحة. حاول مجددًا.</div>
+            <button type="submit" class="btn-gold" id="loginBtn">
+                دخول <i class="fas fa-arrow-left"></i>
+            </button>
+            <div class="error-msg" id="errorMsg" role="alert">كلمة المرور غير صحيحة. حاول مجدداً.</div>
         </form>
 
         <div class="footer-text">
@@ -344,24 +320,31 @@
         (function() {
             'use strict';
 
+            // إذا كانت الجلسة الحالية سارية بالفعل، انتقل مباشرة للوحة التحكم
+            const existingToken = sessionStorage.getItem('admin_token');
+            const existingExpiry = parseInt(sessionStorage.getItem('admin_expiry') || '0', 10);
+            if (existingToken && existingExpiry && Date.now() < existingExpiry) {
+                window.location.href = '/admin/dashboard.html';
+                return;
+            }
+
             const form = document.getElementById('loginForm');
             const passwordInput = document.getElementById('password');
+            const togglePwdBtn = document.getElementById('togglePwdBtn');
             const loginBtn = document.getElementById('loginBtn');
             const errorMsg = document.getElementById('errorMsg');
 
-            let attempts = 0;
-            let blockedUntil = 0;
+            togglePwdBtn.addEventListener('click', function() {
+                const isPwd = passwordInput.getAttribute('type') === 'password';
+                passwordInput.setAttribute('type', isPwd ? 'text' : 'password');
+                const icon = this.querySelector('i');
+                icon.classList.toggle('fa-eye');
+                icon.classList.toggle('fa-eye-slash');
+            });
 
             form.addEventListener('submit', async function(e) {
                 e.preventDefault();
-
-                const now = Date.now();
-                if (now < blockedUntil) {
-                    const remaining = Math.ceil((blockedUntil - now) / 1000);
-                    errorMsg.textContent = `تم حظرك مؤقتًا. انتظر ${remaining} ثانية.`;
-                    errorMsg.classList.add('show');
-                    return;
-                }
+                errorMsg.classList.remove('show');
 
                 const password = passwordInput.value.trim();
                 if (!password) return;
@@ -375,34 +358,26 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ password })
                     });
-                    const data = await res.json();
+                    const data = await res.json().catch(() => ({}));
 
-                    if (data.success) {
+                    if (res.ok && data.success && data.token) {
                         sessionStorage.setItem('admin_token', data.token);
-                        sessionStorage.setItem('admin_expiry', Date.now() + 30 * 60 * 1000);
+                        sessionStorage.setItem('admin_expiry', String(data.expiresAt || (Date.now() + 30 * 60 * 1000)));
                         window.location.href = '/admin/dashboard.html';
                     } else {
-                        attempts++;
-                        if (attempts >= 3) {
-                            blockedUntil = Date.now() + 30 * 1000;
-                            attempts = 0;
-                            errorMsg.textContent = 'تم حظرك مؤقتًا بسبب كثرة المحاولات. انتظر 30 ثانية.';
-                        } else {
-                            errorMsg.textContent = `كلمة المرور غير صحيحة. تبقى ${3 - attempts} محاولات.`;
-                        }
+                        errorMsg.textContent = data.message || 'كلمة المرور غير صحيحة. حاول مجدداً.';
                         errorMsg.classList.add('show');
                         passwordInput.value = '';
                         passwordInput.focus();
                     }
                 } catch (err) {
-                    errorMsg.textContent = 'حدث خطأ في الاتصال. حاول مجددًا.';
+                    errorMsg.textContent = 'حدث خطأ في الاتصال. حاول مجدداً.';
                     errorMsg.classList.add('show');
                 } finally {
                     loginBtn.disabled = false;
-                    loginBtn.innerHTML = 'دخول <i class="fas fa-arrow-left" style="margin-right:6px;"></i>';
+                    loginBtn.innerHTML = 'دخول <i class="fas fa-arrow-left"></i>';
                 }
             });
-
         })();
     </script>
 
