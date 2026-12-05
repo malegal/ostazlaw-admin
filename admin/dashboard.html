@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
-    <title>لوحة التحكم – إدارة المحتوى | OSTAZ LAW</title>
+    <title>لوحة التحكم – إدارة المحتوى | JAD ELRAB LAW</title>
     <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700;900&family=Cairo:wght@400;600;700&family=Tajawal:wght@300;400;500;700;800;900&family=Playfair+Display:wght@400;700;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/easymde/dist/easymde.min.css" />
@@ -864,7 +864,7 @@
                             <!-- معاينة نتيجة بحث جوجل -->
                             <div class="seo-snippet-card">
                                 <div class="seo-snippet-label"><i class="fab fa-google"></i> معاينة نتيجة بحث جوجل</div>
-                                <div class="seo-snippet-url" id="seoSnippetUrl">https://ostazlaw.com/blog/articles/...</div>
+                                <div class="seo-snippet-url" id="seoSnippetUrl">https://jadelrablaw.vercel.app/article/...</div>
                                 <div class="seo-snippet-title" id="seoSnippetTitle">عنوان المقال القانوني</div>
                                 <div class="seo-snippet-desc" id="seoSnippetDesc">سيظهر هنا ملخص المقال كما يراه الزائر في نتائج البحث.</div>
                             </div>
@@ -1464,7 +1464,7 @@
                 const slug = editSlug || title.replace(/[^\u0600-\u06FF\s\w-]/g, '').replace(/\s+/g, '-').toLowerCase().replace(/--+/g, '-') || '...';
                 document.getElementById('seoSnippetTitle').textContent = title;
                 document.getElementById('seoSnippetDesc').textContent = desc;
-                document.getElementById('seoSnippetUrl').textContent = `https://ostazlaw.com/blog/articles/${slug}`;
+                document.getElementById('seoSnippetUrl').textContent = `https://jadelrablaw.vercel.app/article/${slug}`;
             };
 
             // ==========================================================
