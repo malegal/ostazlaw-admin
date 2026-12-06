@@ -66,7 +66,7 @@ export default async function handler(req, res) {
 
         return res.status(200).json({
             success: true,
-            url: `/uploads/${finalName}`,
+            url: `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/${GITHUB_BRANCH}/public/uploads/${finalName}`,
             filename: finalName
         });
     } catch (error) {
