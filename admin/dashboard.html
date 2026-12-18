@@ -656,6 +656,140 @@
             .custom-format-bar { flex-direction: column; align-items: stretch; }
             .custom-format-bar select { width: 100%; }
         }
+    
+        /* ===== SMART LINKS & UNIFIED ANALYTICS ===== */
+        .smart-links-box {
+            margin: 1.25rem 0;
+            padding: 1.2rem;
+            border: 1px solid rgba(176, 141, 87, 0.35);
+            border-radius: 12px;
+            background: rgba(176, 141, 87, 0.05);
+        }
+        .smart-links-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 0.9rem;
+        }
+        .smart-links-head h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--deep-navy, #101b2d);
+        }
+        .smart-links-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 0.6rem;
+        }
+        .smart-link-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            padding: 0.6rem 0.75rem;
+            border-radius: 8px;
+            background: #fff;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            font-size: 0.88rem;
+        }
+        .smart-link-item input {
+            margin-top: 0.2rem;
+            accent-color: var(--matte-gold, #b08d57);
+        }
+        .smart-badge {
+            display: inline-block;
+            padding: 0.1rem 0.45rem;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            background: rgba(176, 141, 87, 0.18);
+            color: #7c5c22;
+            margin-right: 0.35rem;
+        }
+        .smart-reason {
+            display: block;
+            font-size: 0.76rem;
+            color: #667085;
+            margin-top: 0.18rem;
+        }
+        .analytics-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-bottom: 1.25rem;
+        }
+        .analytics-range-group {
+            display: flex;
+            gap: 0.45rem;
+        }
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 0.9rem;
+            margin-bottom: 1.25rem;
+        }
+        .analytics-kpi {
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 12px;
+            padding: 1rem 1.1rem;
+        }
+        .analytics-kpi .label { font-size: 0.82rem; color: #667085; margin-bottom: 0.35rem; }
+        .analytics-kpi .value { font-size: 1.55rem; font-weight: 800; color: #101b2d; }
+        .analytics-kpi .source { font-size: 0.72rem; color: var(--matte-gold, #b08d57); margin-top: 0.25rem; }
+        .analytics-cards-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        .analytics-panel {
+            background: #fff;
+            border: 1px solid rgba(0,0,0,0.08);
+            border-radius: 12px;
+            padding: 1.1rem;
+        }
+        .analytics-panel h3 {
+            margin: 0 0 0.75rem;
+            font-size: 0.98rem;
+            color: #101b2d;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .analytics-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.86rem;
+        }
+        .analytics-table th, .analytics-table td {
+            padding: 0.5rem 0.35rem;
+            border-bottom: 1px solid rgba(0,0,0,0.06);
+            text-align: right;
+        }
+        .analytics-table th { color: #667085; font-weight: 700; font-size: 0.78rem; }
+        .analytics-setup {
+            padding: 0.85rem;
+            border-radius: 8px;
+            background: #f8f9fb;
+            border: 1px dashed rgba(16, 27, 45, 0.2);
+            font-size: 0.84rem;
+            color: #475467;
+            line-height: 1.7;
+        }
+        .analytics-setup code {
+            background: #eef1f5;
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            direction: ltr;
+            display: inline-block;
+            font-size: 0.78rem;
+        }
+
     </style>
 </head>
 <body>
@@ -690,6 +824,9 @@
             <nav class="sidebar-nav">
                 <a href="#" class="nav-item active" onclick="switchView('dashboard'); return false;">
                     <i class="fas fa-chart-pie"></i> <span>لوحة القيادة</span>
+                </a>
+                <a href="#" class="nav-item" onclick="switchView('analytics'); return false;">
+                    <i class="fas fa-chart-line"></i> <span>الأداء والتحليلات</span>
                 </a>
                 <a href="#" class="nav-item" onclick="switchView('articles'); return false;">
                     <i class="fas fa-file-contract"></i> <span>المقالات</span>
@@ -916,6 +1053,27 @@
                                 <div class="form-group">
                                     <label><i class="fas fa-desktop"></i> المعاينة الفورية</label>
                                     <div class="preview-area" id="articlePreview">📄 ستظهر المعاينة هنا...</div>
+                                </div>
+                            </div>
+
+                            <div class="smart-links-box">
+                                <div class="smart-links-head">
+                                    <div>
+                                        <h3>🧠 الربط الذكي بالمكتبة والتخصصات</h3>
+                                        <span class="sub" style="font-size:0.8rem;color:#667085;">اضغط «اقتراح ذكي» لتحليل المقال، ويمكنك تعديل أو تثبيت أي رابط قبل الحفظ.</span>
+                                    </div>
+                                    <button type="button" class="btn-sm gold" id="suggestLinksBtn" onclick="runSmartLinkSuggestions()">
+                                        <i class="fas fa-magic"></i> اقتراح ذكي للروابط
+                                    </button>
+                                </div>
+                                <div id="smartAuditLine" style="font-size:0.8rem;color:#5a6577;margin-bottom:0.7rem;"></div>
+                                <div style="margin-bottom:0.8rem;">
+                                    <strong style="display:block;font-size:0.86rem;margin-bottom:0.45rem;">التخصصات المرتبطة (specialties):</strong>
+                                    <div id="smartSpecialtiesGrid" class="smart-links-grid"></div>
+                                </div>
+                                <div>
+                                    <strong style="display:block;font-size:0.86rem;margin-bottom:0.45rem;">المقالات المرتبطة (relatedSlugs):</strong>
+                                    <div id="smartArticlesGrid" class="smart-links-grid"></div>
                                 </div>
                             </div>
 
@@ -1175,6 +1333,26 @@
                 </section>
             </div>
 
+            <!-- ===== VIEW: UNIFIED ANALYTICS ===== -->
+            <div id="view-analytics" class="tab-content">
+                <section class="editor-section">
+                    <div class="analytics-toolbar">
+                        <div>
+                            <h2 style="margin:0;">📊 مركز الأداء والتحليلات الموحّد</h2>
+                            <span class="sub">يجمع Vercel Analytics وGoogle Search Console وGA4 في شاشة واحدة — بدون تتبع شخصي أو Cookies.</span>
+                        </div>
+                        <div class="analytics-range-group">
+                            <button type="button" class="btn-sm outline" id="anaRange7" onclick="loadUnifiedAnalytics(7)">آخر 7 أيام</button>
+                            <button type="button" class="btn-sm gold" id="anaRange28" onclick="loadUnifiedAnalytics(28)">آخر 28 يومًا</button>
+                            <button type="button" class="btn-sm outline" onclick="loadUnifiedAnalytics(window._anaDays || 28)"><i class="fas fa-sync-alt"></i> تحديث</button>
+                        </div>
+                    </div>
+                    <div id="analyticsContent">
+                        <div class="analytics-setup">اضغط «تحديث» أو اختر الفترة لجلب الأرقام الحية من المصادر المربوطة على الخادم.</div>
+                    </div>
+                </section>
+            </div>
+
         </main>
     </div>
 
@@ -1337,6 +1515,9 @@
 
                 const nav = document.querySelector(`.nav-item[onclick*="'${view}'"]`);
                 if (nav) nav.classList.add('active');
+                if (view === 'analytics' && typeof window.loadUnifiedAnalytics === 'function') {
+                    window.loadUnifiedAnalytics(window._anaDays || 28);
+                }
 
                 const target = document.getElementById('view-' + view);
                 if (target) target.classList.add('active');
@@ -1747,6 +1928,10 @@
                 renderTags((a.tags || []), 'articleTagsPreview', 'articleTags');
                 document.getElementById('articleEditSlug').value = slug;
                 document.getElementById('articleEditSha').value = a.sha || '';
+                window._selectedSpecialties = Array.isArray(a.specialties) ? [...a.specialties] : [];
+                window._selectedRelatedSlugs = Array.isArray(a.relatedSlugs) ? [...a.relatedSlugs] : [];
+                window._lastRecData = null;
+                if (typeof window.renderSmartLinksUI === 'function') window.renderSmartLinksUI();
                 articleMDE.value(a.content || '');
                 document.getElementById('articleEditorTitle').textContent = '✏️ تعديل: ' + (a.title || slug);
                 document.getElementById('articleEditorSub').textContent = 'قم بتعديل المحتوى ثم احفظ.';
@@ -1866,6 +2051,8 @@
 
                 const payload = {
                     slug, title, content, date, tags,
+                    specialties: Array.isArray(window._selectedSpecialties) ? window._selectedSpecialties : [],
+                    relatedSlugs: Array.isArray(window._selectedRelatedSlugs) ? window._selectedRelatedSlugs : [],
                     image: document.getElementById('articleImage').value.trim(),
                     description: document.getElementById('articleDescription').value.trim(),
                     status: document.getElementById('articleStatus').value,
@@ -1892,6 +2079,10 @@
                         throw new Error(errorData.message || `خطأ ${response.status}`);
                     }
                     localStorage.removeItem('ostaz_draft_article');
+                window._selectedSpecialties = [];
+                window._selectedRelatedSlugs = [];
+                window._lastRecData = null;
+                if (typeof window.renderSmartLinksUI === 'function') window.renderSmartLinksUI();
                     showToast(editSlug ? '✅ تم تحديث المقال' : '✅ تم نشر المقال', 'success');
                     resetArticleForm();
                     await loadArticles();
@@ -2222,6 +2413,220 @@
             updateSeoSnippet();
             setInterval(checkAuth, 30000);
         })();
-    </script>
+    
+            // ==========================================================
+            // 9. الربط الذكي بالمكتبة + مركز التحليلات الموحّد
+            // ==========================================================
+            const SMART_SPECIALTIES = [
+                { slug: 'real-estate', label: 'العقارات والملكية والتسجيل' },
+                { slug: 'contracts-civil', label: 'العقود والمنازعات المدنية' },
+                { slug: 'business-commercial', label: 'المعاملات التجارية والشركات' },
+                { slug: 'administrative', label: 'القضاء الإداري والمنازعات الحكومية' },
+                { slug: 'appeals', label: 'الطعون القانونية والنقض' },
+                { slug: 'labor', label: 'منازعات العمل والتأمينات' }
+            ];
+            window._selectedSpecialties = [];
+            window._selectedRelatedSlugs = [];
+            window._lastRecData = null;
+            window._anaDays = 28;
+
+            function escapeHtmlSimple(str) {
+                return String(str ?? '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            window.toggleSmartSpecialty = function(slug, checked) {
+                const set = new Set(window._selectedSpecialties || []);
+                if (checked) set.add(slug); else set.delete(slug);
+                window._selectedSpecialties = [...set];
+            };
+
+            window.toggleSmartRelated = function(slug, checked) {
+                const set = new Set(window._selectedRelatedSlugs || []);
+                if (checked) set.add(slug); else set.delete(slug);
+                window._selectedRelatedSlugs = [...set];
+            };
+
+            window.renderSmartLinksUI = function() {
+                const specGrid = document.getElementById('smartSpecialtiesGrid');
+                const artGrid = document.getElementById('smartArticlesGrid');
+                const auditLine = document.getElementById('smartAuditLine');
+                if (!specGrid || !artGrid) return;
+
+                const recSpecs = new Map(((window._lastRecData && window._lastRecData.specialties) || []).map(s => [s.slug, s]));
+                const selSpecs = new Set(window._selectedSpecialties || []);
+
+                specGrid.innerHTML = SMART_SPECIALTIES.map(spec => {
+                    const rec = recSpecs.get(spec.slug);
+                    const checked = selSpecs.has(spec.slug) ? 'checked' : '';
+                    const badge = rec ? `<span class="smart-badge">${rec.confidence}%</span>` : '';
+                    const reason = rec && rec.reasons?.length ? `<span class="smart-reason">مطابقة: ${escapeHtmlSimple(rec.reasons.join('، '))}</span>` : '';
+                    return `<label class="smart-link-item">
+                        <input type="checkbox" ${checked} onchange="toggleSmartSpecialty('${spec.slug}', this.checked)">
+                        <span><strong>${escapeHtmlSimple(spec.label)}</strong>${badge}${reason}</span>
+                    </label>`;
+                }).join('');
+
+                const currentSlug = document.getElementById('articleEditSlug')?.value || '';
+                const recArtsList = (window._lastRecData && window._lastRecData.relatedArticles) || [];
+                const recArtMap = new Map(recArtsList.map(r => [r.slug, r]));
+                const selArts = new Set(window._selectedRelatedSlugs || []);
+
+                const pool = [];
+                for (const r of recArtsList) {
+                    if (r.slug !== currentSlug) pool.push(r);
+                }
+                for (const a of (typeof articles !== 'undefined' ? articles : [])) {
+                    if (a.slug !== currentSlug && !recArtMap.has(a.slug)) {
+                        pool.push({ slug: a.slug, title: a.title || a.slug, confidence: null, reasons: [] });
+                    }
+                }
+
+                if (pool.length === 0) {
+                    artGrid.innerHTML = '<div style="font-size:0.84rem;color:#667085;">لا توجد مقالات أخرى في المكتبة بعد للربط بها.</div>';
+                } else {
+                    artGrid.innerHTML = pool.slice(0, 8).map(item => {
+                        const checked = selArts.has(item.slug) ? 'checked' : '';
+                        const badge = item.confidence != null ? `<span class="smart-badge">${item.confidence}%</span>` : '';
+                        const reason = item.reasons?.length ? `<span class="smart-reason">الصلة: ${escapeHtmlSimple(item.reasons.join('، '))}</span>` : '';
+                        return `<label class="smart-link-item">
+                            <input type="checkbox" ${checked} onchange="toggleSmartRelated('${escapeHtmlSimple(item.slug)}', this.checked)">
+                            <span><strong>${escapeHtmlSimple(item.title)}</strong>${badge}${reason}</span>
+                        </label>`;
+                    }).join('');
+                }
+
+                if (auditLine && window._lastRecData?.libraryAudit) {
+                    const au = window._lastRecData.libraryAudit;
+                    auditLine.textContent = `إجمالي المكتبة: ${au.totalArticles} مقال • مقالات غير مرتبطة داخليًا بعد: ${au.orphanCount}`;
+                } else if (auditLine) {
+                    auditLine.textContent = '';
+                }
+            };
+
+            window.runSmartLinkSuggestions = async function() {
+                const btn = document.getElementById('suggestLinksBtn');
+                const orig = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = '<span class="loading-spinner"></span> جاري التحليل...';
+                try {
+                    const title = document.getElementById('articleTitle').value.trim();
+                    const content = articleMDE.value();
+                    const tagsInput = document.getElementById('articleTags').value.trim();
+                    const res = await authFetch('/api/recommendations', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            slug: document.getElementById('articleEditSlug').value || '__draft__',
+                            title,
+                            content,
+                            description: document.getElementById('articleDescription').value.trim(),
+                            category: document.getElementById('articleCategory').value,
+                            seoKeyword: document.getElementById('seoKeyword').value.trim(),
+                            tags: tagsInput ? tagsInput.split(',').map(t => t.trim()).filter(Boolean) : []
+                        })
+                    });
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.message || 'فشل التحليل');
+                    window._lastRecData = data;
+                    window._selectedSpecialties = (data.specialties || []).map(s => s.slug);
+                    window._selectedRelatedSlugs = (data.relatedArticles || []).filter(r => r.recommended).map(r => r.slug);
+                    window.renderSmartLinksUI();
+                    showToast(`✨ تم اقتراح ${window._selectedSpecialties.length} تخصص و${window._selectedRelatedSlugs.length} مقال مرتبط`, 'success');
+                } catch (err) {
+                    showToast('❌ ' + err.message, 'error');
+                } finally {
+                    btn.disabled = false;
+                    btn.innerHTML = orig;
+                }
+            };
+
+            function renderSetupBox(title, requiredEnv, optionalEnv = []) {
+                const reqHtml = requiredEnv.map(e => `<code>${e}</code>`).join(' و ');
+                const optHtml = optionalEnv.length ? `<br>اختياري: ${optionalEnv.map(e => `<code>${e}</code>`).join('، ')}` : '';
+                return `<div class="analytics-panel">
+                    <h3>${title}</h3>
+                    <div class="analytics-setup">
+                        غير مربوط بعد. أضف متغيرات البيئة التالية في إعدادات مشروع <strong>ostazlaw-admin</strong> على Vercel ثم أعد النشر:<br>
+                        المطلوب: ${reqHtml}${optHtml}
+                    </div>
+                </div>`;
+            }
+
+            window.loadUnifiedAnalytics = async function(days = 28) {
+                window._anaDays = days;
+                const b7 = document.getElementById('anaRange7');
+                const b28 = document.getElementById('anaRange28');
+                if (b7 && b28) {
+                    b7.className = days === 7 ? 'btn-sm gold' : 'btn-sm outline';
+                    b28.className = days === 28 ? 'btn-sm gold' : 'btn-sm outline';
+                }
+                const box = document.getElementById('analyticsContent');
+                if (!box) return;
+                box.innerHTML = '<div class="analytics-setup">جاري جلب البيانات المجمّعة من المصادر...</div>';
+                try {
+                    const res = await authFetch(`/api/analytics?days=${encodeURIComponent(days)}`);
+                    const data = await res.json();
+                    if (!res.ok) throw new Error(data.message || 'تعذر جلب التحليلات');
+
+                    const { vercel, searchConsole, ga4 } = data;
+                    const kpis = [];
+                    if (vercel?.configured && !vercel.error) {
+                        kpis.push(`<div class="analytics-kpi"><div class="label">الزوار (Vercel)</div><div class="value">${vercel.overview.visitors}</div><div class="source">آخر ${days} يومًا</div></div>`);
+                        kpis.push(`<div class="analytics-kpi"><div class="label">مشاهدات الصفحات</div><div class="value">${vercel.overview.pageviews}</div><div class="source">معدل الارتداد: ${Math.round(vercel.overview.bounceRate)}%</div></div>`);
+                    }
+                    if (searchConsole?.configured && !searchConsole.error) {
+                        kpis.push(`<div class="analytics-kpi"><div class="label">نقرات Google</div><div class="value">${searchConsole.overview.clicks}</div><div class="source">${searchConsole.overview.impressions} ظهور • CTR ${searchConsole.overview.ctr}%</div></div>`);
+                        kpis.push(`<div class="analytics-kpi"><div class="label">متوسط الترتيب</div><div class="value">${searchConsole.overview.position}</div><div class="source">Search Console</div></div>`);
+                    }
+                    if (ga4?.configured && !ga4.error) {
+                        kpis.push(`<div class="analytics-kpi"><div class="label">مستخدمو GA4 النشطون</div><div class="value">${ga4.overview.activeUsers}</div><div class="source">${ga4.overview.sessions} جلسة • ${ga4.overview.avgDurationSec}ث</div></div>`);
+                    }
+
+                    let htmlOut = kpis.length ? `<div class="analytics-grid">${kpis.join('')}</div>` : '';
+                    const panels = [];
+
+                    if (!vercel?.configured) {
+                        panels.push(renderSetupBox('▲ Vercel Web Analytics', vercel?.requiredEnv || ['VERCEL_ANALYTICS_TOKEN', 'VERCEL_PROJECT_ID'], vercel?.optionalEnv || ['VERCEL_TEAM_ID']));
+                    } else if (vercel.error) {
+                        panels.push(`<div class="analytics-panel"><h3>▲ Vercel Web Analytics</h3><div class="analytics-setup">${escapeHtmlSimple(vercel.error)}</div></div>`);
+                    } else {
+                        const pageRows = (vercel.pages || []).map(r => `<tr><td dir="ltr">${escapeHtmlSimple(r.key)}</td><td>${r.visitors}</td><td>${r.total}</td></tr>`).join('') || '<tr><td colspan="3">لا توجد بيانات بعد</td></tr>';
+                        const countryRows = (vercel.countries || []).map(r => `<tr><td>${escapeHtmlSimple(r.key)}</td><td>${r.visitors}</td></tr>`).join('') || '<tr><td colspan="2">لا توجد بيانات بعد</td></tr>';
+                        panels.push(`<div class="analytics-panel"><h3>▲ أكثر الصفحات قراءة (Vercel)</h3><table class="analytics-table"><thead><tr><th>الصفحة</th><th>زوار</th><th>مشاهدات</th></tr></thead><tbody>${pageRows}</tbody></table></div>`);
+                        panels.push(`<div class="analytics-panel"><h3>🌍 الدول (إجمالي بدون مواقع شخصية)</h3><table class="analytics-table"><thead><tr><th>الدولة</th><th>زوار</th></tr></thead><tbody>${countryRows}</tbody></table></div>`);
+                    }
+
+                    if (!searchConsole?.configured) {
+                        panels.push(renderSetupBox('🔎 Google Search Console', searchConsole?.requiredEnv || ['GSC_SERVICE_ACCOUNT_JSON'], searchConsole?.optionalEnv || ['GSC_SITE_URL']));
+                    } else if (searchConsole.error) {
+                        panels.push(`<div class="analytics-panel"><h3>🔎 Google Search Console</h3><div class="analytics-setup">${escapeHtmlSimple(searchConsole.error)}</div></div>`);
+                    } else {
+                        const qRows = (searchConsole.queries || []).map(q => `<tr><td>${escapeHtmlSimple(q.query)}</td><td>${q.clicks}</td><td>${q.impressions}</td><td>${q.position}</td></tr>`).join('') || '<tr><td colspan="4">لا توجد عبارات بحث بعد</td></tr>';
+                        panels.push(`<div class="analytics-panel"><h3>🔎 أهم عبارات البحث (Google)</h3><table class="analytics-table"><thead><tr><th>العبارة</th><th>نقرات</th><th>ظهور</th><th>ترتيب</th></tr></thead><tbody>${qRows}</tbody></table></div>`);
+                    }
+
+                    if (!ga4?.configured) {
+                        panels.push(renderSetupBox('📈 Google Analytics 4 (الأحداث والتحويلات)', ga4?.requiredEnv || ['GA4_PROPERTY_ID', 'GOOGLE_SERVICE_ACCOUNT_JSON']));
+                    } else if (ga4.error) {
+                        panels.push(`<div class="analytics-panel"><h3>📈 Google Analytics 4</h3><div class="analytics-setup">${escapeHtmlSimple(ga4.error)}</div></div>`);
+                    } else {
+                        const evRows = (ga4.events || []).map(ev => `<tr><td dir="ltr">${escapeHtmlSimple(ev.name)}</td><td>${ev.count}</td></tr>`).join('') || '<tr><td colspan="2">لا توجد أحداث بعد</td></tr>';
+                        panels.push(`<div class="analytics-panel"><h3>📈 أحداث التفاعل والتحويل (GA4)</h3><table class="analytics-table"><thead><tr><th>الحدث</th><th>العدد</th></tr></thead><tbody>${evRows}</tbody></table></div>`);
+                    }
+
+                    htmlOut += `<div class="analytics-cards-2">${panels.join('')}</div>`;
+                    box.innerHTML = htmlOut;
+                } catch (err) {
+                    box.innerHTML = `<div class="analytics-setup">❌ ${escapeHtmlSimple(err.message)}</div>`;
+                }
+            };
+
+            setTimeout(() => { if (typeof window.renderSmartLinksUI === 'function') window.renderSmartLinksUI(); }, 300);
+
+        </script>
 </body>
 </html>

@@ -113,6 +113,8 @@ async function getArticles(req, res) {
                     let author = 'الأستاذ / محمود عبد الحميد';
                     let seoKeyword = '';
                     let tags = [];
+                    let specialties = [];
+                    let relatedSlugs = [];
                     let status = 'published';
                     let category = 'general';
                     let body = content;
@@ -148,6 +150,12 @@ async function getArticles(req, res) {
                         const tagsMatch = frontMatter.match(/^tags:\s*(.*)$/im);
                         if (tagsMatch) tags = parseTagsField(tagsMatch[1]);
 
+                        const specMatch = frontMatter.match(/^specialties:\s*(.*)$/im);
+                        if (specMatch) specialties = parseTagsField(specMatch[1]);
+
+                        const relMatch = frontMatter.match(/^relatedSlugs:\s*(.*)$/im);
+                        if (relMatch) relatedSlugs = parseTagsField(relMatch[1]);
+
                         body = content.replace(/^---\s*\r?\n[\s\S]*?\r?\n---/, '').trim();
                     }
 
@@ -160,6 +168,8 @@ async function getArticles(req, res) {
                         author,
                         seoKeyword,
                         tags,
+                        specialties,
+                        relatedSlugs,
                         status,
                         category,
                         content: body,
@@ -203,6 +213,8 @@ async function saveArticle(req, res) {
         author,
         seoKeyword,
         tags,
+        specialties,
+        relatedSlugs,
         status,
         category
     } = req.body || {};
@@ -220,6 +232,10 @@ async function saveArticle(req, res) {
     const finalDescription = description || '';
     const finalSeoKeyword = seoKeyword || '';
     const finalTags = Array.isArray(tags) ? tags.map(t => String(t).trim()).filter(Boolean) : [];
+    const finalSpecialties = Array.isArray(specialties) ? specialties.map(s => String(s).trim()).filter(Boolean) : [];
+    const finalRelatedSlugs = Array.isArray(relatedSlugs)
+        ? relatedSlugs.map(s => String(s).trim()).filter(s => s && s !== slug.trim())
+        : [];
     const finalStatus = status || 'published';
     const finalCategory = category || 'general';
 
@@ -234,6 +250,12 @@ async function saveArticle(req, res) {
     if (finalSeoKeyword) frontMatter += `seoKeyword: "${escapeYamlString(finalSeoKeyword)}"\n`;
     if (finalTags.length > 0) {
         frontMatter += `tags: [${finalTags.map(t => `"${escapeYamlString(t)}"`).join(', ')}]\n`;
+    }
+    if (finalSpecialties.length > 0) {
+        frontMatter += `specialties: [${finalSpecialties.map(s => `"${escapeYamlString(s)}"`).join(', ')}]\n`;
+    }
+    if (finalRelatedSlugs.length > 0) {
+        frontMatter += `relatedSlugs: [${finalRelatedSlugs.map(s => `"${escapeYamlString(s)}"`).join(', ')}]\n`;
     }
     frontMatter += '---\n\n';
 
