@@ -79,25 +79,26 @@ async function fetchVercelAnalytics(range) {
   const token = process.env.VERCEL_ANALYTICS_TOKEN || process.env.VERCEL_TOKEN;
   const projectId = process.env.VERCEL_PROJECT_ID;
   const teamId = process.env.VERCEL_TEAM_ID;
+  const teamSlug = process.env.VERCEL_TEAM_SLUG;
 
   if (!token || !projectId) {
     return {
       configured: false,
       requiredEnv: ['VERCEL_ANALYTICS_TOKEN', 'VERCEL_PROJECT_ID'],
-      optionalEnv: ['VERCEL_TEAM_ID'],
+      optionalEnv: ['VERCEL_TEAM_ID', 'VERCEL_TEAM_SLUG'],
     };
   }
 
-  const qs = (extra = {}) => {
-    const p = new URLSearchParams({
+  const baseParams = (extra = {}) => {
+    const q = new URLSearchParams({
       projectId,
-      environment: 'production',
-      from: range.fromIso,
-      to: range.toIso,
+      since: range.fromIso,
+      until: range.toIso,
       ...extra,
     });
-    if (teamId) p.set('teamId', teamId);
-    return p.toString();
+    if (teamId) q.set('teamId', teamId);
+    else if (teamSlug) q.set('slug', teamSlug);
+    return q.toString();
   };
 
   const headers = {
@@ -105,59 +106,45 @@ async function fetchVercelAnalytics(range) {
     Accept: 'application/json',
   };
 
-  const base = 'https://vercel.com/api/web-analytics';
-  const [overviewRes, pagesRes, countriesRes, referrersRes, devicesRes] = await Promise.all([
-    fetch(`${base}/overview?${qs()}`, { headers }),
-    fetch(`${base}/stats?${qs({ type: 'path', limit: '10' })}`, { headers }),
-    fetch(`${base}/stats?${qs({ type: 'country', limit: '8' })}`, { headers }),
-    fetch(`${base}/stats?${qs({ type: 'referrer_hostname', limit: '8' })}`, { headers }),
-    fetch(`${base}/stats?${qs({ type: 'device_type', limit: '5' })}`, { headers }),
+  const base = 'https://api.vercel.com/v1/query/web-analytics';
+  const [countRes, pagesRes, countriesRes, referrersRes, devicesRes] = await Promise.all([
+    fetch(`${base}/visits/count?${baseParams()}`, { headers }),
+    fetch(`${base}/visits/aggregate?${baseParams({ by: 'requestPath', limit: '10' })}`, { headers }),
+    fetch(`${base}/visits/aggregate?${baseParams({ by: 'country', limit: '8' })}`, { headers }),
+    fetch(`${base}/visits/aggregate?${baseParams({ by: 'referrerHostname', limit: '8' })}`, { headers }),
+    fetch(`${base}/visits/aggregate?${baseParams({ by: 'deviceType', limit: '5' })}`, { headers }),
   ]);
 
-  if (!overviewRes.ok) {
-    const altRes = await fetch(`https://api.vercel.com/v1/web-analytics/overview?${qs()}`, { headers });
-    if (!altRes.ok) {
-      const errText = await overviewRes.text().catch(() => '');
-      throw new Error(`Vercel Analytics API (${overviewRes.status}): ${errText.slice(0, 180) || 'تحقق من صلاحيات الرمز ومعرّف المشروع'}`);
-    }
-    const altData = await altRes.json().catch(() => ({}));
-    return {
-      configured: true,
-      overview: {
-        visitors: Number(altData.visitors ?? altData.devices ?? 0),
-        pageviews: Number(altData.pageViews ?? altData.pageviews ?? 0),
-        bounceRate: Number(altData.bounceRate ?? 0),
-      },
-      pages: [],
-      countries: [],
-      referrers: [],
-      devices: [],
-    };
+  if (!countRes.ok) {
+    const errText = await countRes.text().catch(() => '');
+    throw new Error(`Vercel Analytics API (${countRes.status}): ${errText.slice(0, 220) || 'تحقق من صلاحيات الرمز ومعرّف المشروع'}`);
   }
 
-  const parseList = async (res) => {
+  const countJson = await countRes.json().catch(() => ({}));
+  const countData = countJson.data || countJson || {};
+
+  const parseAggregate = async (res, field) => {
     if (!res.ok) return [];
     const j = await res.json().catch(() => ({}));
-    const list = Array.isArray(j.data) ? j.data : (Array.isArray(j) ? j : []);
+    const list = Array.isArray(j.data) ? j.data : [];
     return list.map((row) => ({
-      key: String(row.key ?? row.path ?? row.country ?? row.name ?? 'غير محدد'),
-      visitors: Number(row.devices ?? row.visitors ?? 0),
-      total: Number(row.total ?? row.pageViews ?? row.pageviews ?? 0),
+      key: String(row[field] ?? row.key ?? 'غير محدد') || 'غير محدد',
+      visitors: Number(row.visitors ?? 0),
+      total: Number(row.pageviews ?? row.total ?? 0),
     }));
   };
 
-  const ov = await overviewRes.json().catch(() => ({}));
   return {
     configured: true,
     overview: {
-      visitors: Number(ov.devices ?? ov.visitors ?? 0),
-      pageviews: Number(ov.total ?? ov.pageViews ?? ov.pageviews ?? 0),
-      bounceRate: Number(ov.bounceRate ?? 0),
+      visitors: Number(countData.visitors ?? 0),
+      pageviews: Number(countData.pageviews ?? 0),
+      bounceRate: Number(countData.bounceRate ?? 0),
     },
-    pages: await parseList(pagesRes),
-    countries: await parseList(countriesRes),
-    referrers: await parseList(referrersRes),
-    devices: await parseList(devicesRes),
+    pages: await parseAggregate(pagesRes, 'requestPath'),
+    countries: await parseAggregate(countriesRes, 'country'),
+    referrers: await parseAggregate(referrersRes, 'referrerHostname'),
+    devices: await parseAggregate(devicesRes, 'deviceType'),
   };
 }
 
